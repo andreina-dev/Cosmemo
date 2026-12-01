@@ -1,0 +1,57 @@
+# Cosmemo 🪐
+
+**ES:** Juego educativo de astronomía para Android hecho con **Godot 4.7**. Ordena los planetas, descubre de qué están hechos y une cada luna con su planeta, mientras ejercitas la memoria.
+
+**EN:** Educational astronomy game for Android made with **Godot 4.7**. Sort the planets, discover what they are made of and match each moon with its planet while training your memory.
+
+---
+
+## Juegos / Games
+
+| Juego | Game | Descripción |
+|---|---|---|
+| Ordenar desde el Sol | Order from the Sun | Arrastra los 8 planetas a su órbita, del más cercano al más lejano. |
+| Ordenar por tamaño | Order by size | Del más pequeño (Mercurio) al más grande (Júpiter), con su radio real. |
+| Memoria de elementos | Element memory | Memoriza 16 cartas y une cada planeta con su composición (H, He, CO2, Fe2O3…). |
+| Lunas de cada planeta | Moons of each planet | Lleva 10 lunas (Ío, Titán, Tritón…) a su planeta; quedan orbitando. |
+
+## Características / Features
+
+- Intro animada de viaje espacial a velocidad luz con una nave.
+- Todo el arte está dibujado con código (`_draw()`): planetas con sombras, bandas, anillos y manchas que giran; sin imágenes externas.
+- Música y efectos de sonido **generados con código** (`AudioStreamWAV`), sin archivos de audio.
+- Español e inglés con `TranslationServer` (selector ES | EN).
+- Pantalla adaptable a teléfonos altos (centrado vertical).
+- Puntuación con estrellas, tiempo y movimientos.
+
+## Tecnologías / Tech
+
+- Godot 4.7 (GDScript), renderer *Compatibility* para máxima compatibilidad en Android.
+- Exportación Android (APK, arm64-v8a).
+
+## Estructura / Structure
+
+```
+scenes/        Escenas (menú y 4 juegos)
+scripts/
+  data.gd        Datos de planetas y lunas + idioma
+  lang_en.gd     Traducciones al inglés
+  ui.gd          Botones, barra superior, avisos, pantalla final
+  sound.gd       Música y efectos sintetizados
+  planet_view.gd Dibujo animado de planetas
+  intro.gd       Intro de viaje espacial
+  ship.gd        Nave espacial
+  ...
+assets/icon/   Íconos de Android (adaptable)
+store/         Recursos para Google Play (ignorado por Godot)
+```
+
+## Cómo ejecutarlo / How to run
+
+1. Instala [Godot 4.7](https://godotengine.org/).
+2. Abre `project.godot` desde el Project Manager.
+3. Presiona **F5**.
+
+## Autora / Author
+
+**Dayana Semprún** — [@andreina-dev](https://github.com/andreina-dev) · [LinkedIn](https://www.linkedin.com/in/dayana-semprun-cardenas)
