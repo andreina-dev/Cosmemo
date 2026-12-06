@@ -10,7 +10,7 @@ const Burst := preload("res://scripts/burst.gd")
 const GAMES := [
     ["Ordenar desde el Sol", "#5b6cff", "res://scenes/order_game.tscn"],
     ["Ordenar por tamaño", "#9b59ff", "res://scenes/size_game.tscn"],
-    ["Memoria de elementos", "#ff7a59", "res://scenes/memory_game.tscn"],
+    ["Memoria de planetas", "#ff7a59", "res://scenes/memory_game.tscn"],
     ["Lunas de cada planeta", "#2bb3d9", "res://scenes/moons_game.tscn"],
 ]
 

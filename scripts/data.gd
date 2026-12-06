@@ -157,6 +157,51 @@ var moons: Array = [
 ]
 
 
+## Características de cada planeta para el juego de memoria.
+## En cada partida se elige una al azar, así se aprende algo nuevo al repetir.
+const TRAITS := {
+    "Mercurio": [
+        {"title": "El más cercano al Sol", "detail": "Y el más pequeño de los 8 planetas."},
+        {"title": "Un año de solo 88 días", "detail": "Es el que más rápido le da la vuelta al Sol."},
+        {"title": "Calor y frío extremos", "detail": "De día pasa de 400 °C y de noche baja a −180 °C."},
+    ],
+    "Venus": [
+        {"title": "El planeta más caliente", "detail": "Sus nubes atrapan el calor: unos 465 °C."},
+        {"title": "El lucero del alba", "detail": "Lo más brillante del cielo después del Sol y la Luna."},
+        {"title": "Gira al revés", "detail": "En Venus el Sol sale por el oeste."},
+    ],
+    "Tierra": [
+        {"title": "El único con vida", "detail": "Tiene agua líquida y aire con oxígeno."},
+        {"title": "El planeta azul", "detail": "Los océanos cubren cerca del 71% de su superficie."},
+        {"title": "Tiene una sola luna", "detail": "La Luna mueve las mareas de los océanos."},
+    ],
+    "Marte": [
+        {"title": "El planeta rojo", "detail": "Su suelo tiene óxido de hierro, como la herrumbre."},
+        {"title": "Hogar de los rovers", "detail": "Curiosity y Perseverance lo exploran sobre ruedas."},
+        {"title": "El volcán más alto", "detail": "El monte Olimpo mide unos 22 km de alto."},
+    ],
+    "Júpiter": [
+        {"title": "El rey del sistema solar", "detail": "El más grande: caben más de 1.300 Tierras."},
+        {"title": "La Gran Mancha Roja", "detail": "Una tormenta más grande que la Tierra."},
+        {"title": "El día más corto", "detail": "Da una vuelta sobre sí mismo en unas 10 horas."},
+    ],
+    "Saturno": [
+        {"title": "Los anillos más hermosos", "detail": "Están hechos de hielo y roca."},
+        {"title": "Muchísimas lunas", "detail": "Tiene más de 200 lunas; Titán es la más grande."},
+        {"title": "Flotaría en el agua", "detail": "Es menos denso que el agua."},
+    ],
+    "Urano": [
+        {"title": "Gira acostado", "detail": "Su eje está tan inclinado que rueda de lado."},
+        {"title": "El planeta más frío", "detail": "Su aire puede llegar a −224 °C."},
+        {"title": "Verde-azulado", "detail": "El metano de su aire le da ese color."},
+    ],
+    "Neptuno": [
+        {"title": "Los vientos más rápidos", "detail": "Soplan a más de 2.000 km/h."},
+        {"title": "El más lejano del Sol", "detail": "Un año allí dura 165 años de la Tierra."},
+        {"title": "Descubierto con matemáticas", "detail": "Se calculó dónde estaba antes de verlo."},
+    ],
+}
+
 ## 69911 -> "69.911"
 func fmt_int(n: int) -> String:
     var s := str(n)

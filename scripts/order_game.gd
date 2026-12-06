@@ -31,6 +31,7 @@ var _hint_shown := false
 var _bar: Dictionary
 var _msg_lbl: Label
 var _slot_layer: Control
+var _drag_lbl: Label   # nombre del planeta que se muestra mientras se arrastra
 
 
 func _ready() -> void:
@@ -116,6 +117,72 @@ func _ready() -> void:
         tw.tween_interval(0.08 * k)
         tw.tween_property(pv, "position", home, 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
+    _build_drag_label()
+
+
+## Etiqueta flotante con el nombre del planeta (arriba del dedo).
+func _build_drag_label() -> void:
+    _drag_lbl = UI.label("", 30, Color.WHITE)
+    var sb := StyleBoxFlat.new()
+    sb.bg_color = Color(0.05, 0.05, 0.15, 0.85)
+    sb.set_corner_radius_all(22)
+    sb.set_border_width_all(3)
+    sb.border_color = Color.WHITE
+    sb.content_margin_left = 22
+    sb.content_margin_right = 22
+    sb.content_margin_top = 6
+    sb.content_margin_bottom = 6
+    _drag_lbl.add_theme_stylebox_override("normal", sb)
+    _drag_lbl.z_index = 100
+    _drag_lbl.visible = false
+    add_child(_drag_lbl)
+
+
+func _show_drag_name(pv) -> void:
+    var info: Dictionary = Data.planets[pv.get_meta("index")]
+    _drag_lbl.text = tr(info["name"])
+    _drag_lbl.add_theme_color_override("font_color", info["atmo"])
+    var sb: StyleBoxFlat = _drag_lbl.get_theme_stylebox("normal")
+    sb.border_color = info["atmo"]
+    _drag_lbl.size = Vector2.ZERO
+    _drag_lbl.reset_size()
+    _drag_lbl.pivot_offset = _drag_lbl.size / 2.0
+    _drag_lbl.modulate.a = 1.0
+    _drag_lbl.scale = Vector2(0.6, 0.6)
+    _drag_lbl.visible = true
+    move_child(_drag_lbl, -1)
+    _update_drag_name(pv)
+    _drag_lbl.create_tween().tween_property(_drag_lbl, "scale", Vector2.ONE, 0.15).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _update_drag_name(pv, at = null) -> void:
+    if _drag_lbl == null or not _drag_lbl.visible:
+        return
+    var base: Vector2 = pv.position if at == null else at
+    var top_center: Vector2 = base + Vector2(pv.size.x / 2.0, 0.0)
+    var p := top_center - Vector2(_drag_lbl.size.x / 2.0, _drag_lbl.size.y + 40.0)
+    p.x = clampf(p.x, 8.0, size.x - _drag_lbl.size.x - 8.0)
+    p.y = maxf(p.y, 8.0)
+    _drag_lbl.position = p
+
+
+## Al soltar: con el dedo siempre se quita el nombre. Con el mouse se queda
+## si el cursor sigue encima del planeta (por ejemplo, un clic sin arrastrar).
+func _after_release(pv, from_touch: bool) -> void:
+    if from_touch or pv.get_meta("placed"):
+        _hide_drag_name()
+        return
+    var home_rect := Rect2(pv.get_meta("home"), pv.size)
+    if home_rect.has_point(get_local_mouse_position()):
+        pv.glow = 0.6
+        _update_drag_name(pv, pv.get_meta("home"))
+    else:
+        _hide_drag_name()
+
+
+func _hide_drag_name() -> void:
+    _drag_lbl.visible = false
+
 
 func _build_targets() -> void:
     var idxs := range(Data.planets.size())
@@ -169,9 +236,14 @@ func _draw_slots() -> void:
 
 
 func _on_hover(pv, inside: bool) -> void:
-    if pv.get_meta("placed") or _dragging == pv:
+    if pv.get_meta("placed") or _dragging != null:
         return
     pv.glow = 0.6 if inside else 0.0
+    # Con el mouse: mostrar el nombre solo con apuntar al planeta.
+    if inside:
+        _show_drag_name(pv)
+    else:
+        _hide_drag_name()
 
 
 func _on_planet_input(event: InputEvent, pv) -> void:
@@ -185,12 +257,15 @@ func _on_planet_input(event: InputEvent, pv) -> void:
             pv.float_enabled = false
             pv.glow = 1.0
             _tween_scale(pv, 1.15)
+            _show_drag_name(pv)
             Sound.play("pick")
         elif _dragging == pv:
             _dragging = null
             _drop(pv)
+            _after_release(pv, event.device == InputEvent.DEVICE_ID_EMULATION)
     elif event is InputEventMouseMotion and _dragging == pv:
         pv.global_position = get_global_mouse_position() - _drag_offset
+        _update_drag_name(pv)
 
 
 func _tween_scale(n: Control, s: float) -> void:

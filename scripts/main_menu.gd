@@ -226,7 +226,7 @@ func _show_help() -> void:
     v.add_child(UI.label("Cómo jugar", 44, Color("#ffd84a")))
     var txt := tr("ORDENAR DESDE EL SOL") + "\n" + tr("Arrastra cada planeta a su lugar, del más cercano al más lejano.") + "\n\n" \
         + tr("ORDENAR POR TAMAÑO") + "\n" + tr("Del más pequeño al más grande. ¡Aprende cuánto mide cada uno!") + "\n\n" \
-        + tr("MEMORIA DE ELEMENTOS") + "\n" + tr("Memoriza las cartas y une cada planeta con lo que lo forma.") + "\n\n" \
+        + tr("MEMORIA DE PLANETAS") + "\n" + tr("Memoriza las cartas y encuentra los planetas iguales.") + "\n\n" \
         + tr("LUNAS DE CADA PLANETA") + "\n" + tr("Lleva cada luna a su planeta: arrástrala o toca el planeta.") + "\n\n" \
         + tr("TRUCO") + ": \"" + tr(Data.MNEMONIC) + "\""
     var body := UI.label(txt, 26, Color(0.9, 0.92, 1.0), HORIZONTAL_ALIGNMENT_LEFT)

@@ -12,7 +12,7 @@
 |---|---|---|
 | Ordenar desde el Sol | Order from the Sun | Arrastra los 8 planetas a su órbita, del más cercano al más lejano. |
 | Ordenar por tamaño | Order by size | Del más pequeño (Mercurio) al más grande (Júpiter), con su radio real. |
-| Memoria de elementos | Element memory | Memoriza 16 cartas y une cada planeta con su composición (H, He, CO2, Fe2O3…). |
+| Memoria de planetas | Planet memory | Encuentra las 8 parejas de planetas y aprende un dato de cada uno al acertar. |
 | Lunas de cada planeta | Moons of each planet | Lleva 10 lunas (Ío, Titán, Tritón…) a su planeta; quedan orbitando. |
 
 ## Características / Features
@@ -27,7 +27,7 @@
 ## Tecnologías / Tech
 
 - Godot 4.7 (GDScript), renderer *Compatibility* para máxima compatibilidad en Android.
-- Exportación Android (APK, arm64-v8a).
+- Exportación Android (AAB para Google Play, arm64-v8a, target SDK 36).
 
 ## Estructura / Structure
 

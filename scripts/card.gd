@@ -1,5 +1,6 @@
 extends Control
-## Carta del juego de memoria: un planeta o una pista de su composición.
+## Carta del juego de memoria: un planeta o una característica del planeta.
+## La carta de característica se pinta del color del planeta (pista visual).
 
 signal tapped(card)
 
@@ -12,11 +13,14 @@ var matched := false
 var _front: Control
 var _back: Control
 var _info: Dictionary
+var trait_info: Dictionary = {}   # {"title", "detail"} en las cartas de característica
+var _tinted := false              # true cuando el jugador la voltea: toma el color del planeta
 
 
-func setup(idx: int, planet_card: bool, card_size: Vector2) -> void:
+func setup(idx: int, planet_card: bool, card_size: Vector2, p_trait: Dictionary = {}) -> void:
     planet_index = idx
     is_planet = planet_card
+    trait_info = p_trait
     _info = Data.planets[idx]
     size = card_size
     custom_minimum_size = card_size
@@ -47,11 +51,33 @@ func setup(idx: int, planet_card: bool, card_size: Vector2) -> void:
         nl.position = Vector2(0, card_size.y - 56)
         _front.add_child(nl)
     else:
-        var cl := UI.label(_info["clue"], 19, Color(0.95, 0.95, 1.0))
-        cl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-        cl.size = Vector2(card_size.x - 16, 118)
-        cl.position = Vector2(8, 12)
-        _front.add_child(cl)
+        var text_w := card_size.x - 16.0
+        # Título (la característica principal), arriba
+        var title_h := 84.0
+        var tfs := _fit_font_size(tr(trait_info["title"]), text_w, title_h, 24, 16)
+        var tl := UI.label(trait_info["title"], tfs, Color.WHITE)
+        tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+        tl.size = Vector2(text_w, title_h)
+        tl.position = Vector2(8, 8)
+        _front.add_child(tl)
+        # Detalle para aprender, abajo
+        var detail_h := card_size.y - title_h - 26.0
+        var dfs := _fit_font_size(tr(trait_info["detail"]), text_w, detail_h, 17, 12)
+        var dl := UI.label(trait_info["detail"], dfs, Color(1, 1, 1, 0.92))
+        dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+        dl.size = Vector2(text_w, detail_h)
+        dl.position = Vector2(8, title_h + 18.0)
+        _front.add_child(dl)
+
+
+## Busca el tamaño de letra más grande (de max_fs a min_fs) con el que el texto cabe.
+func _fit_font_size(text: String, w: float, h: float, max_fs: int, min_fs: int) -> int:
+    var font := ThemeDB.fallback_font
+    for fs in range(max_fs, min_fs - 1, -1):
+        var lines := font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, w, fs, -1, TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE)
+        if lines.y <= h - 6.0:
+            return fs
+    return min_fs
 
 
 func _ready() -> void:
@@ -63,17 +89,20 @@ func _on_gui_input(e: InputEvent) -> void:
         tapped.emit(self)
 
 
-func flip(up: bool, with_sound: bool = true) -> void:
+func flip(up: bool, with_sound: bool = true, tint: bool = false) -> void:
     face_up = up
     if with_sound:
         Sound.play("flip")
     var tw := create_tween()
     tw.tween_property(self, "scale:x", 0.0, 0.12).set_trans(Tween.TRANS_SINE)
-    tw.tween_callback(_set_face.bind(up))
+    tw.tween_callback(_set_face.bind(up, tint))
     tw.tween_property(self, "scale:x", 1.0, 0.12).set_trans(Tween.TRANS_SINE)
 
 
-func _set_face(up: bool) -> void:
+func _set_face(up: bool, tint: bool = false) -> void:
+    if up:
+        _tinted = tint
+        _front.queue_redraw()
     _front.visible = up
     _back.visible = not up
 
@@ -97,39 +126,32 @@ func shake() -> void:
 func _draw_front() -> void:
     var accent: Color = _info["atmo"]
     var sb := StyleBoxFlat.new()
-    sb.bg_color = Color(0.07, 0.08, 0.18) if is_planet else Color(0.12, 0.07, 0.22)
     sb.set_corner_radius_all(18)
-    sb.set_border_width_all(5 if matched else 3)
-    sb.border_color = Color("#8dff8a") if matched else Color(accent.r, accent.g, accent.b, 0.75)
     if matched:
+        # Pareja encontrada: las dos cartas quedan en verde
+        sb.bg_color = Color("#1d5a2c")
+        sb.set_border_width_all(5)
+        sb.border_color = Color("#8dff8a")
         sb.shadow_color = Color(0.55, 1.0, 0.55, 0.35)
         sb.shadow_size = 12
+    elif is_planet:
+        sb.bg_color = Color(0.07, 0.08, 0.18)
+        sb.set_border_width_all(3)
+        sb.border_color = Color(accent.r, accent.g, accent.b, 0.75)
+    elif _tinted:
+        # Pista: al tocarla, la característica toma el color de su planeta
+        sb.bg_color = Color(_info["color"]).darkened(0.45)
+        sb.set_border_width_all(4)
+        sb.border_color = accent
+    else:
+        sb.bg_color = Color(0.12, 0.07, 0.22)
+        sb.set_border_width_all(3)
+        sb.border_color = Color(0.75, 0.7, 1.0, 0.6)
     _front.draw_style_box(sb, Rect2(Vector2.ZERO, size))
-    if is_planet:
-        return
-    # Fichas con los elementos/moléculas
-    var font := ThemeDB.fallback_font
-    var chips: Array = _info["chips"]
-    var fs := 17
-    var widths: Array = []
-    var total := 0.0
-    for ch in chips:
-        var w := font.get_string_size(str(ch), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 14.0
-        widths.append(w)
-        total += w
-    total += 6.0 * (chips.size() - 1)
-    var x := (size.x - total) / 2.0
-    var y := size.y - 52.0
-    for i in chips.size():
-        var w: float = widths[i]
-        var chip := StyleBoxFlat.new()
-        chip.bg_color = Color(accent.r, accent.g, accent.b, 0.25)
-        chip.set_corner_radius_all(12)
-        chip.set_border_width_all(2)
-        chip.border_color = accent
-        _front.draw_style_box(chip, Rect2(x, y, w, 34))
-        _front.draw_string(font, Vector2(x, y + 24), str(chips[i]), HORIZONTAL_ALIGNMENT_CENTER, w, fs, Color.WHITE)
-        x += w + 6.0
+    if not is_planet and not matched:
+        # Línea entre el título y el detalle
+        var lc := accent if _tinted else Color(0.75, 0.7, 1.0)
+        _front.draw_line(Vector2(24, 98), Vector2(size.x - 24, 98), Color(lc.r, lc.g, lc.b, 0.8), 2.0, true)
 
 
 func _draw_back() -> void:
