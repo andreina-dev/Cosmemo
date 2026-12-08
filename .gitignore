@@ -16,3 +16,4 @@ export_credentials.cfg
 # Sistema
 .DS_Store
 Thumbs.db
+.vscode/settings.json
