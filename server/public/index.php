@@ -229,23 +229,26 @@ function recover(PDO $db, array $in, string $salt): never
     out(['ok' => true, 'nick' => $p['nick'], 'token' => $token, 'progress' => json_decode($p['progress'] ?? 'null', true)]);
 }
 
-/** Copia de los récords y la llama, para devolverlos al recuperar la cuenta. */
+/** Copia de los récords, la llama y la biblioteca, para devolverlos al recuperar la cuenta. */
 function save(PDO $db, array $in): never
 {
     $p = player($db, $in);
     $data = is_array($in['progress'] ?? null) ? $in['progress'] : [];
     $num = fn($v, $max) => is_numeric($v) ? max(0, min($max, $v + 0)) : 0;
-    $clean = ['records' => [], 'streak' => []];
+    $clean = ['records' => new stdClass(), 'streak' => []];
     foreach (array_keys(MIN_SECONDS) as $game) {
         $r = $data['records'][$game] ?? null;
         if (is_array($r)) {
-            $clean['records'][$game] = ['stars' => (int) $num($r['stars'] ?? 0, 3), 'time' => $num($r['time'] ?? 0, 86400)];
+            $clean['records']->$game = ['stars' => (int) $num($r['stars'] ?? 0, 3), 'time' => $num($r['time'] ?? 0, 86400)];
         }
     }
     foreach (['days' => 3650, 'last_day' => 100000, 'best' => 3650] as $k => $max) {
         $clean['streak'][$k] = (int) $num($data['streak'][$k] ?? 0, $max);
     }
-    $db->prepare('UPDATE players SET progress = ? WHERE id = ?')->execute([json_encode($clean, JSON_FORCE_OBJECT), $p['id']]);
+    $lib = is_array($data['library'] ?? null) ? $data['library'] : [];
+    $lib = array_filter($lib, fn($id) => is_string($id) && preg_match('/^\p{L}{1,12}:[\p{L}0-9]{1,12}$/u', $id));
+    $clean['library'] = array_slice(array_values(array_unique($lib)), 0, 100);
+    $db->prepare('UPDATE players SET progress = ? WHERE id = ?')->execute([json_encode($clean), $p['id']]);
     out(['ok' => true]);
 }
 

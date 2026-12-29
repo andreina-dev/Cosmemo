@@ -112,7 +112,7 @@ func _show_form() -> void:
 
 func _show_recover() -> void:
     _new_body()
-    _text("Escribe tu código para recuperar tu apodo, puntos, récords y llama.", 180, 80, 26, SOFT)
+    _text("Escribe tu código para recuperar tu apodo, puntos, récords, llama y biblioteca.", 180, 80, 26, SOFT)
     var edit := _field("XXXX-XXXX-XXXX", 14, 290)
     var msg := _text("Mayúsculas y guiones dan igual.", 392, 60, 22, SOFT)
     var ok := UI.button("Recuperar mi cuenta", Color("#2bb39a"), 32, Vector2(500, 90))

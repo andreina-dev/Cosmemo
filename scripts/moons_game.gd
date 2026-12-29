@@ -64,7 +64,12 @@ func _ready() -> void:
 
     _queue = Data.moons.duplicate()
     _queue.shuffle()
+    # Las que faltan en la biblioteca salen siempre
+    var pending: Array = _queue.filter(func(m): return not Library.has("luna:" + m["name"]))
+    var known: Array = _queue.filter(func(m): return Library.has("luna:" + m["name"]))
+    _queue = pending + known
     _queue.resize(ROUNDS)
+    _queue.shuffle()
     _next_moon()
 
 
@@ -187,6 +192,7 @@ func _answer(z) -> void:
         z.add_moon(_current["color"])
         z.flash = 1.0
         UI.burst(self, target, _current["color"])
+        Library.unlock(["luna:" + _current["name"]])
         UI.toast(self, tr("%s es una luna de %s") % [tr(_current["name"]), tr(planet_info["name"])], tr(_current["fact"]), _current["color"])
         _msg("¡Correcto!", Color("#8dff8a"))
         await get_tree().create_timer(0.4).timeout

@@ -16,7 +16,7 @@ const ERRORS_FOR_REVIEW := 3
 const HINT_SECONDS := 1.5
 
 var _planet_ids: Array = []
-var _traits: Dictionary = {}  # índice del planeta -> descripción elegida para esta partida
+var _traits: Dictionary = {}  # índice del planeta -> número de la descripción elegida para esta partida
 var _cards: Array = []
 var _first = null
 var _second = null
@@ -49,7 +49,10 @@ func _ready() -> void:
 func _deal() -> void:
     _planet_ids = range(Data.planets.size())
     for i in _planet_ids:
-        _traits[i] = Data.TRAITS[Data.planets[i]["name"]].pick_random()
+        # Primero las que faltan en la biblioteca; si ya están todas, cualquiera
+        var planet: String = Data.planets[i]["name"]
+        var pending := range(Data.TRAITS[planet].size()).filter(func(t): return not Library.has_trait(planet, t))
+        _traits[i] = pending.pick_random() if not pending.is_empty() else randi() % Data.TRAITS[planet].size()
 
     var deck: Array = []
     for i in _planet_ids:
@@ -129,7 +132,8 @@ func _on_card_tapped(card) -> void:
         var info: Dictionary = Data.planets[_first.planet_index]
         UI.burst(self, _first.position + CARD_SIZE / 2.0, info["atmo"])
         UI.burst(self, _second.position + CARD_SIZE / 2.0, info["atmo"])
-        var t: Dictionary = _traits[_first.planet_index]
+        var t: Dictionary = Data.TRAITS[info["name"]][_traits[_first.planet_index]]
+        Library.unlock(["%s:t%d" % [info["name"], _traits[_first.planet_index]]])
         UI.toast(self, "%s  (%s)" % [tr(info["name"]), tr(info["type"])], "%s. %s" % [tr(t["title"]), tr(t["detail"])], info["atmo"])
         _msg(tr("¡Pareja encontrada! %d/%d") % [_pairs, _planet_ids.size()], Color("#8dff8a"))
     else:

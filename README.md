@@ -25,6 +25,7 @@
 - Puntuación con estrellas, tiempo y movimientos.
 - Récords guardados en el teléfono: el mejor resultado de cada juego se ve en el menú.
 - Llama de días seguidos: sube al jugar cada día.
+- Biblioteca: guarda los datos de planetas y lunas que vas descubriendo al jugar.
 - Liga espacial: competencia semanal con apodo, con servidor propio en PHP y MySQL. El servidor da un boleto por partida y mide el tiempo para frenar las trampas.
 
 ## Tecnologías / Tech
@@ -41,6 +42,7 @@ scripts/
   lang_en.gd     Traducciones al inglés
   records.gd     Récords guardados en el teléfono
   streak.gd      Llama de días seguidos
+  library.gd     Datos descubiertos para la biblioteca
   league.gd      Conexión con el servidor de la Liga espacial
   ui.gd          Botones, barra superior, avisos, pantalla final
   sound.gd       Música y efectos sintetizados

@@ -202,6 +202,14 @@ const TRAITS := {
     ],
 }
 
+## Radio de un planeta comparado con la Tierra.
+func size_text(info: Dictionary) -> String:
+    var km: int = info["radius_km"]
+    var ratio := km / 6371.0
+    var cmp := tr("igual que la Tierra") if absf(ratio - 1.0) < 0.01 else (tr("%.1f veces la Tierra") % ratio if ratio > 1.0 else tr("%d%% del tamaño de la Tierra") % roundi(ratio * 100.0))
+    return tr("Radio: %s km (%s).") % [fmt_int(km), cmp]
+
+
 ## 69911 -> "69.911"
 func fmt_int(n: int) -> String:
     var s := str(n)

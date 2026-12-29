@@ -324,11 +324,10 @@ func _place(pv, i: int) -> void:
     UI.burst(self, slot_pos, info["atmo"])
     Sound.play("correct", 1.0 + _placed * 0.04)
     if mode == "size":
-        var km: int = info["radius_km"]
-        var ratio := km / 6371.0
-        var cmp := tr("igual que la Tierra") if absf(ratio - 1.0) < 0.01 else (tr("%.1f veces la Tierra") % ratio if ratio > 1.0 else tr("%d%% del tamaño de la Tierra") % roundi(ratio * 100.0))
-        UI.toast(self, "%d. %s" % [i + 1, tr(info["name"])], tr("Radio: %s km (%s).") % [Data.fmt_int(km), cmp] + "\n" + tr(info["fact"]), info["atmo"], true)
+        Library.unlock([info["name"] + ":size", info["name"] + ":fact"])
+        UI.toast(self, "%d. %s" % [i + 1, tr(info["name"])], Data.size_text(info) + "\n" + tr(info["fact"]), info["atmo"], true)
     else:
+        Library.unlock([info["name"] + ":comp", info["name"] + ":fact"])
         UI.toast(self, "%d. %s  (%s)" % [i + 1, tr(info["name"]), tr(info["type"])], tr(info["comp"]) + "\n" + tr(info["fact"]), info["atmo"], true)
     _msg("¡Correcto!", Color("#8dff8a"))
     _placed += 1

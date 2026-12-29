@@ -49,7 +49,7 @@ const EN := {
     "Demasiados intentos hoy. Prueba mañana.": "Too many tries today. Try tomorrow.",
     "Ese código no existe. Revísalo.": "That code doesn't exist. Check it.",
     "Ya tengo un código": "I have a code",
-    "Escribe tu código para recuperar tu apodo, puntos, récords y llama.": "Type your code to get back your nickname, points, records and streak.",
+    "Escribe tu código para recuperar tu apodo, puntos, récords, llama y biblioteca.": "Type your code to get back your nickname, points, records, streak and library.",
     "Mayúsculas y guiones dan igual.": "Capital letters and dashes don't matter.",
     "Recuperar mi cuenta": "Recover my account",
     "Volver": "Back",
@@ -74,6 +74,18 @@ const EN := {
     "Liga espacial: +%d puntos": "Space League: +%d points",
     "Ya sumaste el máximo de hoy en la Liga": "You reached today's League limit",
     "Esta partida no sumó en la Liga": "This game didn't count for the League",
+
+    # --- Biblioteca ---
+    "Biblioteca": "Library",
+    "%d de %d datos descubiertos": "%d of %d facts discovered",
+    "Lunas": "Moons",
+    "Todavía no la descubres": "Not discovered yet",
+    "Juega \"Lunas de cada planeta\" para desbloquearla.": "Play \"Moons of each planet\" to unlock it.",
+    "De qué está hecho": "What it is made of",
+    "Tamaño": "Size",
+    "Dato curioso": "Fun fact",
+    "Luna de %s": "Moon of %s",
+    "Se descubre en: %s": "Discover it in: %s",
 
     # --- Intro ---
     "Explora el Sistema Solar": "Explore the Solar System",

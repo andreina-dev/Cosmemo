@@ -58,6 +58,8 @@ func recover(text: String) -> String:
             Records.merge(data["records"])
         if data.get("streak") is Dictionary:
             Streak.merge(data["streak"])
+        if data.get("library") is Array:
+            Library.unlock(data["library"])
     backup()
     return ""
 
@@ -75,7 +77,7 @@ func ensure_code() -> bool:
 ## Guarda en el servidor una copia de los récords y la llama.
 func backup() -> void:
     if joined():
-        await _send({"action": "save", "token": _token, "progress": {"records": Records.to_data(), "streak": Streak.to_data()}})
+        await _send({"action": "save", "token": _token, "progress": {"records": Records.to_data(), "streak": Streak.to_data(), "library": Library.to_data()}})
 
 
 func ranking() -> Dictionary:
