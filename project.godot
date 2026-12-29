@@ -23,6 +23,7 @@ config/icon="res://icon.svg"
 
 Data="*res://scripts/data.gd"
 Records="*res://scripts/records.gd"
+Streak="*res://scripts/streak.gd"
 UI="*res://scripts/ui.gd"
 Sound="*res://scripts/sound.gd"
 

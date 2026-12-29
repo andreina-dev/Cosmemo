@@ -24,6 +24,7 @@
 - Pantalla adaptable a teléfonos altos (centrado vertical).
 - Puntuación con estrellas, tiempo y movimientos.
 - Récords guardados en el teléfono: el mejor resultado de cada juego se ve en el menú.
+- Llama de días seguidos: sube al jugar cada día.
 
 ## Tecnologías / Tech
 
@@ -38,6 +39,7 @@ scripts/
   data.gd        Datos de planetas y lunas + idioma
   lang_en.gd     Traducciones al inglés
   records.gd     Récords guardados en el teléfono
+  streak.gd      Llama de días seguidos
   ui.gd          Botones, barra superior, avisos, pantalla final
   sound.gd       Música y efectos sintetizados
   planet_view.gd Dibujo animado de planetas

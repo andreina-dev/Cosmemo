@@ -267,6 +267,48 @@ func draw_small_stars(item: CanvasItem, pos: Vector2, count: int, r: float = 13.
         item.draw_colored_polygon(star_points(pos + Vector2(i * r * 2.15, 0), r, r * 0.45), col)
 
 
+## Llama de la racha. "h" es la altura; apagada se ve gris.
+func draw_flame(item: CanvasItem, c: Vector2, h: float, on: bool) -> void:
+    item.draw_colored_polygon(_flame_points(c, h), Color("#ff7a2e") if on else Color("#7d84ad"))
+    item.draw_colored_polygon(_flame_points(c + Vector2(0, h * 0.2), h * 0.52), Color("#ffd84a") if on else Color("#a9afd0"))
+
+
+func _flame_points(c: Vector2, h: float) -> PackedVector2Array:
+    var shape := [
+        Vector2(0.04, -0.5), Vector2(0.2, -0.27), Vector2(0.33, -0.02), Vector2(0.37, 0.18),
+        Vector2(0.3, 0.36), Vector2(0.15, 0.48), Vector2(0, 0.5), Vector2(-0.15, 0.48),
+        Vector2(-0.3, 0.36), Vector2(-0.37, 0.18), Vector2(-0.32, 0.0), Vector2(-0.22, -0.16),
+        Vector2(-0.12, -0.04), Vector2(-0.05, -0.22),
+    ]
+    var pts := PackedVector2Array()
+    for p in shape:
+        pts.append(c + p * h)
+    return pts
+
+
+func _draw_label_flame(l: Label) -> void:
+    var text_w := l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x
+    draw_flame(l, Vector2(l.size.x / 2.0 - text_w / 2.0 - 26.0, l.size.y / 2.0), 34.0, true)
+
+
+## Llama con el número de días para el menú. Al tocarla explica cómo funciona.
+func streak_button(host: Node) -> Button:
+    var b := button("", Color("#3a3f6b"), 24, Vector2(112, 56))
+    var days := Streak.current()
+    var on := Streak.lit()
+    var icon := Control.new()
+    icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    icon.draw.connect(func(): draw_flame(icon, Vector2(34, 26), 36.0, on))
+    b.add_child(icon)
+    var n := label(str(days), 26, Color.WHITE if on else Color(1, 1, 1, 0.7))
+    n.position = Vector2(54, 0)
+    n.size = Vector2(46, 52)
+    b.add_child(n)
+    var body := tr("Juega hoy para encender tu llama.") if not on else tr("¡Ya jugaste hoy! Vuelve mañana para que siga creciendo.")
+    b.pressed.connect(func(): toast(host, tr("Días seguidos: %d   Mejor racha: %d") % [days, Streak.best], body, Color("#ffb05c")))
+    return b
+
+
 func _draw_record_stars(l: Label, count: int) -> void:
     var text_w := l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x
     draw_small_stars(l, Vector2(l.size.x / 2.0 + text_w / 2.0 + 28.0, l.size.y / 2.0), count)
@@ -304,6 +346,7 @@ func star_points(c: Vector2, r_out: float, r_in: float) -> PackedVector2Array:
 ## Pantalla final: estrellas, "Jugar de nuevo", los otros juegos y "Menú".
 func show_result(host: Node, title: String, subtitle: String, stars: int, time: float, current_scene: String) -> void:
     var is_new := Records.submit(current_scene, stars, time)
+    var flame_up := Streak.mark_played()
     var layer := CanvasLayer.new()
     layer.layer = 30
     host.add_child(layer)
@@ -337,6 +380,12 @@ func show_result(host: Node, title: String, subtitle: String, stars: int, time: 
     if not is_new:
         # Las estrellas del récord, dibujadas al lado del tiempo
         rl.draw.connect(_draw_record_stars.bind(rl, Records.best_stars(current_scene)))
+    if flame_up:
+        var days := Streak.current()
+        var days_text := tr("¡Llama encendida!") if days == 1 else tr("¡%d días seguidos!") % days
+        var fl := label(days_text, 28, Color("#ffb05c"))
+        fl.draw.connect(_draw_label_flame.bind(fl))
+        v.add_child(fl)
     var again := button("Jugar de nuevo", Color("#2bb39a"), 32, Vector2(560, 84))
     again.pressed.connect(go_to.bind(current_scene))
     v.add_child(again)

@@ -156,6 +156,9 @@ func _ready() -> void:
     _sfx_btn.pressed.connect(_toggle_sfx)
     row.add_child(_sfx_btn)
 
+    var streak := UI.streak_button(self)
+    streak.position = Vector2(24, 22)
+    add_child(streak)
     _build_lang_switch()
     _refresh_sound_buttons()
 

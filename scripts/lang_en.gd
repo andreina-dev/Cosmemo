@@ -28,6 +28,13 @@ const EN := {
     "¡Nuevo récord!": "New record!",
     "Tu récord: %s": "Your record: %s",
 
+    # --- Llama de días ---
+    "¡Llama encendida!": "Streak started!",
+    "¡%d días seguidos!": "%d days in a row!",
+    "Juega hoy para encender tu llama.": "Play today to light your flame.",
+    "¡Ya jugaste hoy! Vuelve mañana para que siga creciendo.": "You already played today! Come back tomorrow to keep it growing.",
+    "Días seguidos: %d   Mejor racha: %d": "Days in a row: %d   Best streak: %d",
+
     # --- Intro ---
     "Explora el Sistema Solar": "Explore the Solar System",
     "Toca para empezar": "Tap to start",
