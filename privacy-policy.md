@@ -8,15 +8,22 @@
 
 Cosmemo es un juego educativo de astronomía creado por Dayana Semprún (andreina-dev).
 
-**Cosmemo no recopila, guarda ni comparte datos personales.**
+**Si no entras en la Liga espacial, Cosmemo no recopila, guarda ni comparte tus datos.**
 
 - No pide registro ni cuenta.
-- No usa internet: la app no tiene permiso de conexión a internet.
+- Se puede jugar sin internet. Hasta la versión 1.1, la app ni siquiera tiene permiso de conexión. Desde la 1.2 solo usa internet para la Liga espacial, que es opcional.
 - No tiene anuncios, ni analíticas, ni herramientas de terceros que recojan datos.
 - No pide acceso a la cámara, al micrófono, a la ubicación ni a los contactos.
 - Solo guarda en tu propio teléfono el idioma elegido, el sonido (activado o desactivado) y tu progreso: los récords de cada juego (estrellas y tiempo) y tus días seguidos de juego. Esos datos nunca salen de tu dispositivo y se borran al desinstalar la app.
 
-**Niños:** Cosmemo es apto para todas las edades. Como no recopila ningún dato, tampoco recopila datos de niños.
+**Liga espacial (opcional, desde la versión 1.2):** si eliges un apodo y entras en la Liga, enviamos a nuestro servidor, con conexión cifrada:
+
+- Tu apodo, los puntos de tus partidas y tus días seguidos de juego. Los demás jugadores de la Liga pueden verlos.
+- Tu dirección IP, que usamos solo para frenar los registros en masa. La guardamos transformada en un código, y se borra a partir del día siguiente.
+
+No pedimos nombre real, correo ni contraseña. No vendemos ni compartimos estos datos con anunciantes. El servidor está alojado en Hostinger. Puedes borrar tu cuenta y todos sus datos cuando quieras: Liga espacial → Borrar mi cuenta. También puedes pedirlo por correo.
+
+**Niños:** el juego es apto para todas las edades. La Liga espacial es para mayores de 13 años.
 
 **Cambios:** si esta política cambia, se publicará aquí con una nueva fecha.
 
@@ -28,15 +35,22 @@ Cosmemo es un juego educativo de astronomía creado por Dayana Semprún (andrein
 
 Cosmemo is an educational astronomy game made by Dayana Semprún (andreina-dev).
 
-**Cosmemo does not collect, store or share any personal data.**
+**If you do not join the Space League, Cosmemo does not collect, store or share your data.**
 
 - No sign-up or account is required.
-- It does not use the internet: the app has no internet permission.
+- You can play without internet. Up to version 1.1 the app does not even have internet permission. From version 1.2 it only uses the internet for the Space League, which is optional.
 - No ads, no analytics and no third-party tools that collect data.
 - It does not ask for camera, microphone, location or contacts access.
 - It only saves on your own phone the chosen language, the sound setting (on or off) and your progress: your best result in each game (stars and time) and your daily streak. This information never leaves your device and is deleted when you uninstall the app.
 
-**Children:** Cosmemo is suitable for all ages. Because it collects no data, it collects no data from children.
+**Space League (optional, from version 1.2):** if you choose a nickname and join the League, we send to our server, over an encrypted connection:
+
+- Your nickname, the points from your games and your daily streak. Other League players can see them.
+- Your IP address, used only to stop mass sign-ups. We store it turned into a code, and it is deleted from the next day on.
+
+We do not ask for your real name, email or password. We do not sell or share this data with advertisers. The server is hosted by Hostinger. You can delete your account and all its data at any time: Space League → Delete my account. You can also ask by email.
+
+**Children:** the game is suitable for all ages. The Space League is for players aged 13 and over.
 
 **Changes:** if this policy changes, the new version will be posted here with a new date.
 

@@ -159,6 +159,10 @@ func _ready() -> void:
     var streak := UI.streak_button(self)
     streak.position = Vector2(24, 22)
     add_child(streak)
+    var league := UI.button("Liga espacial", Color("#c9a227"), 24, Vector2(240, 56))
+    league.position = Vector2(240, 22)
+    league.pressed.connect(UI.go_to.bind("res://scenes/league.tscn"))
+    add_child(league)
     _build_lang_switch()
     _refresh_sound_buttons()
 

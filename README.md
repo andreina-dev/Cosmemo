@@ -25,6 +25,7 @@
 - Puntuación con estrellas, tiempo y movimientos.
 - Récords guardados en el teléfono: el mejor resultado de cada juego se ve en el menú.
 - Llama de días seguidos: sube al jugar cada día.
+- Liga espacial: competencia semanal con apodo, con servidor propio en PHP y MySQL. El servidor da un boleto por partida y mide el tiempo para frenar las trampas.
 
 ## Tecnologías / Tech
 
@@ -40,6 +41,7 @@ scripts/
   lang_en.gd     Traducciones al inglés
   records.gd     Récords guardados en el teléfono
   streak.gd      Llama de días seguidos
+  league.gd      Conexión con el servidor de la Liga espacial
   ui.gd          Botones, barra superior, avisos, pantalla final
   sound.gd       Música y efectos sintetizados
   planet_view.gd Dibujo animado de planetas
@@ -47,6 +49,7 @@ scripts/
   ship.gd        Nave espacial
   ...
 assets/icon/   Íconos de Android (adaptable)
+server/        API de la Liga (PHP + MySQL). Las claves no están en el repositorio
 store/         Recursos para Google Play (ignorado por Godot)
 ```
 

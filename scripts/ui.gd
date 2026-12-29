@@ -131,6 +131,7 @@ func panel_style(bg: Color = Color(0.07, 0.08, 0.19, 0.95), border: Color = Colo
 
 ## Barra superior común: botón Menú, título, movimientos y tiempo.
 func top_bar(host: Control, title: String) -> Dictionary:
+    League.begin(host.scene_file_path)
     var back := button("Menú", Color("#3a3f6b"), 22, Vector2(120, 56))
     back.position = Vector2(18, 24)
     back.pressed.connect(go_to.bind("res://scenes/main_menu.tscn"))
@@ -267,6 +268,20 @@ func draw_small_stars(item: CanvasItem, pos: Vector2, count: int, r: float = 13.
         item.draw_colored_polygon(star_points(pos + Vector2(i * r * 2.15, 0), r, r * 0.45), col)
 
 
+## Envía la partida a la Liga y muestra los puntos en la pantalla final.
+func _send_to_league(l: Label, stars: int) -> void:
+    var r := await League.finish(stars)
+    if not is_instance_valid(l):
+        return
+    if r["ok"]:
+        l.text = tr("Liga espacial: +%d puntos") % int(r["points"])
+        l.add_theme_color_override("font_color", Color("#8dff8a"))
+    elif r["error"] == "day_limit":
+        l.text = "Ya sumaste el máximo de hoy en la Liga"
+    else:
+        l.text = "Esta partida no sumó en la Liga"
+
+
 ## Llama de la racha. "h" es la altura; apagada se ve gris.
 func draw_flame(item: CanvasItem, c: Vector2, h: float, on: bool) -> void:
     item.draw_colored_polygon(_flame_points(c, h), Color("#ff7a2e") if on else Color("#7d84ad"))
@@ -386,6 +401,10 @@ func show_result(host: Node, title: String, subtitle: String, stars: int, time: 
         var fl := label(days_text, 28, Color("#ffb05c"))
         fl.draw.connect(_draw_label_flame.bind(fl))
         v.add_child(fl)
+    if League.joined():
+        var ll := label("Liga espacial: enviando...", 24, Color(0.85, 0.88, 1.0))
+        v.add_child(ll)
+        _send_to_league(ll, stars)
     var again := button("Jugar de nuevo", Color("#2bb39a"), 32, Vector2(560, 84))
     again.pressed.connect(go_to.bind(current_scene))
     v.add_child(again)
