@@ -19,7 +19,8 @@ Cosmemo es un juego educativo de astronomía creado por Dayana Semprún (andrein
 **Liga espacial (opcional, desde la versión 1.2):** si eliges un apodo y entras en la Liga, enviamos a nuestro servidor, con conexión cifrada:
 
 - Tu apodo, los puntos de tus partidas y tus días seguidos de juego. Los demás jugadores de la Liga pueden verlos.
-- Tu dirección IP, que usamos solo para frenar los registros en masa. La guardamos transformada en un código, y se borra a partir del día siguiente.
+- Una copia de tus récords y tu llama, para devolvértelos si recuperas la cuenta con tu código. De ese código solo guardamos una versión transformada.
+- Tu dirección IP, que usamos solo para frenar los registros y los intentos en masa. La guardamos transformada en un código, y se borra a partir del día siguiente.
 
 No pedimos nombre real, correo ni contraseña. No vendemos ni compartimos estos datos con anunciantes. El servidor está alojado en Hostinger. Puedes borrar tu cuenta y todos sus datos cuando quieras: Liga espacial → Borrar mi cuenta. También puedes pedirlo por correo.
 
@@ -46,7 +47,8 @@ Cosmemo is an educational astronomy game made by Dayana Semprún (andreina-dev).
 **Space League (optional, from version 1.2):** if you choose a nickname and join the League, we send to our server, over an encrypted connection:
 
 - Your nickname, the points from your games and your daily streak. Other League players can see them.
-- Your IP address, used only to stop mass sign-ups. We store it turned into a code, and it is deleted from the next day on.
+- A copy of your records and streak, to give them back if you recover your account with your code. We only store a transformed version of that code.
+- Your IP address, used only to stop mass sign-ups and attempts. We store it turned into a code, and it is deleted from the next day on.
 
 We do not ask for your real name, email or password. We do not sell or share this data with advertisers. The server is hosted by Hostinger. You can delete your account and all its data at any time: Space League → Delete my account. You can also ask by email.
 

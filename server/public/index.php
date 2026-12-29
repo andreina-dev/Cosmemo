@@ -2,7 +2,7 @@
 declare(strict_types=1);
 /**
  * API de la competencia de Cosmemo.
- * Se llama con POST y JSON: {"action": "register" | "start" | "finish" | "ranking" | "delete", ...}
+ * Se llama con POST y JSON: {"action": "register" | "start" | "finish" | "ranking" | "code" | "recover" | "save" | "delete", ...}
  * La semana empieza el lunes a las 00:00 UTC.
  */
 
@@ -12,6 +12,7 @@ const MAX_SECONDS = 3 * 3600;
 const POINTS_PER_STAR = 10;
 const MAX_PLAYS_PER_DAY = 30;
 const MAX_SIGNUPS_PER_DAY = 10;
+const MAX_RECOVERS_PER_DAY = 20;
 const TOP = 20;
 const BAD_WORDS = [
     'puta', 'puto', 'mierda', 'verga', 'pene', 'vagina', 'coño', 'marica', 'maricon', 'pendej', 'cabron',
@@ -98,7 +99,8 @@ function register(PDO $db, array $in, string $salt): never
         }
         throw $e;
     }
-    out(['ok' => true, 'nick' => $nick, 'token' => $token]);
+    $code = new_code($db, (int) $db->lastInsertId(), $salt);
+    out(['ok' => true, 'nick' => $nick, 'token' => $token, 'code' => $code]);
 }
 
 /** Da un boleto de un solo uso. Pedir otro anula el anterior: una partida a la vez. */
@@ -186,6 +188,67 @@ function ranking(PDO $db, array $in): never
         'ends_in' => strtotime($week . ' +7 days') - time()]);
 }
 
+/** Código para recuperar la cuenta en otro teléfono. Aquí solo se guarda su huella. */
+function new_code(PDO $db, int $id, string $salt): string
+{
+    $abc = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';   // sin 0/O ni 1/I/L, que se confunden
+    $code = '';
+    for ($i = 0; $i < 12; $i++) {
+        $code .= $abc[random_int(0, strlen($abc) - 1)];
+    }
+    $db->prepare('UPDATE players SET code_hash = ? WHERE id = ?')->execute([hash_hmac('sha256', $code, $salt), $id]);
+    return implode('-', str_split($code, 4));
+}
+
+function code(PDO $db, array $in, string $salt): never
+{
+    $p = player($db, $in);
+    out(['ok' => true, 'code' => new_code($db, (int) $p['id'], $salt)]);
+}
+
+/** Cambia el código por una llave nueva. El teléfono anterior queda desconectado. */
+function recover(PDO $db, array $in, string $salt): never
+{
+    $code = is_string($in['code'] ?? null) ? preg_replace('/[^A-Z0-9]/', '', strtoupper($in['code'])) : '';
+    $day = date('Y-m-d');
+    $ip = hash_hmac('sha256', 'recover' . $day . ($_SERVER['REMOTE_ADDR'] ?? ''), $salt);
+    $db->prepare('INSERT INTO signups (day, ip_hash) VALUES (?, ?) ON DUPLICATE KEY UPDATE n = n + 1')->execute([$day, $ip]);
+    $q = $db->prepare('SELECT n FROM signups WHERE day = ? AND ip_hash = ?');
+    $q->execute([$day, $ip]);
+    if ((int) $q->fetchColumn() > MAX_RECOVERS_PER_DAY) {
+        fail('too_many', 429);
+    }
+    $q = $db->prepare('SELECT id, nick, progress FROM players WHERE code_hash = ?');
+    $q->execute([hash_hmac('sha256', $code, $salt)]);
+    $p = strlen($code) === 12 ? $q->fetch() : false;
+    if (!$p) {
+        fail('bad_code');
+    }
+    $token = bin2hex(random_bytes(32));
+    $db->prepare('UPDATE players SET token_hash = ? WHERE id = ?')->execute([hash('sha256', $token), $p['id']]);
+    out(['ok' => true, 'nick' => $p['nick'], 'token' => $token, 'progress' => json_decode($p['progress'] ?? 'null', true)]);
+}
+
+/** Copia de los récords y la llama, para devolverlos al recuperar la cuenta. */
+function save(PDO $db, array $in): never
+{
+    $p = player($db, $in);
+    $data = is_array($in['progress'] ?? null) ? $in['progress'] : [];
+    $num = fn($v, $max) => is_numeric($v) ? max(0, min($max, $v + 0)) : 0;
+    $clean = ['records' => [], 'streak' => []];
+    foreach (array_keys(MIN_SECONDS) as $game) {
+        $r = $data['records'][$game] ?? null;
+        if (is_array($r)) {
+            $clean['records'][$game] = ['stars' => (int) $num($r['stars'] ?? 0, 3), 'time' => $num($r['time'] ?? 0, 86400)];
+        }
+    }
+    foreach (['days' => 3650, 'last_day' => 100000, 'best' => 3650] as $k => $max) {
+        $clean['streak'][$k] = (int) $num($data['streak'][$k] ?? 0, $max);
+    }
+    $db->prepare('UPDATE players SET progress = ? WHERE id = ?')->execute([json_encode($clean, JSON_FORCE_OBJECT), $p['id']]);
+    out(['ok' => true]);
+}
+
 function delete_player(PDO $db, array $in): never
 {
     $p = player($db, $in);
@@ -213,13 +276,16 @@ try {
         'start' => start($db, $in),
         'finish' => finish($db, $in),
         'ranking' => ranking($db, $in),
+        'code' => code($db, $in, $cfg['salt']),
+        'recover' => recover($db, $in, $cfg['salt']),
+        'save' => save($db, $in),
         'delete' => delete_player($db, $in),
         default => fail('bad_action'),
     };
 } catch (Throwable $e) {
-    // Primera vez: si faltan las tablas, las crea. La siguiente llamada ya funciona.
+    // Si faltan tablas o columnas, las crea. La siguiente llamada ya funciona.
     $schema = dirname(__DIR__) . '/schema.sql';
-    if (isset($db) && $e->getCode() === '42S02' && is_file($schema)) {
+    if (isset($db) && in_array($e->getCode(), ['42S02', '42S22'], true) && is_file($schema)) {
         $sql = preg_replace('/^--.*$/m', '', (string) file_get_contents($schema));
         foreach (array_filter(array_map('trim', explode(';', $sql))) as $stmt) {
             $db->exec($stmt);

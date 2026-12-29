@@ -33,12 +33,36 @@ func mark_played(day: int = today()) -> bool:
     _count = _count + 1 if _last_day == day - 1 else 1
     _last_day = day
     best = maxi(best, _count)
+    _save()
+    return true
+
+
+func _save() -> void:
     var cfg := ConfigFile.new()
     cfg.set_value("racha", "dias", _count)
     cfg.set_value("racha", "ultimo_dia", _last_day)
     cfg.set_value("racha", "mejor", best)
     cfg.save(PATH)
-    return true
+
+
+## Para la copia de la Liga espacial.
+func to_data() -> Dictionary:
+    return {"days": _count, "last_day": maxi(0, _last_day), "best": best}
+
+
+## Junta con lo que hay en el teléfono: se queda la racha más reciente o más larga.
+func merge(data: Dictionary) -> void:
+    var days := int(data.get("days", 0))
+    var last := int(data.get("last_day", 0))
+    if days <= 0:
+        return
+    if _count > 0 and last == _last_day - 1:
+        _count = maxi(_count, days + 1)   # ya jugó hoy en el teléfono nuevo: la racha continúa
+    elif last > _last_day or (last == _last_day and days > _count):
+        _count = days
+        _last_day = last
+    best = maxi(maxi(best, _count), int(data.get("best", 0)))
+    _save()
 
 
 ## Días seguidos. Sigue viva todo el día siguiente, hasta la medianoche.

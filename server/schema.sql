@@ -6,7 +6,10 @@ CREATE TABLE IF NOT EXISTS players (
     streak SMALLINT UNSIGNED NOT NULL DEFAULT 0,
     suspects SMALLINT UNSIGNED NOT NULL DEFAULT 0,
     hidden TINYINT(1) NOT NULL DEFAULT 0,
+    code_hash CHAR(64) CHARACTER SET ascii NULL,
+    progress TEXT NULL,
     created_at DATETIME NOT NULL,
+    UNIQUE KEY uq_code (code_hash),
     UNIQUE KEY uq_nick (nick),
     UNIQUE KEY uq_token (token_hash)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -38,6 +41,9 @@ CREATE TABLE IF NOT EXISTS plays (
 -- Para bases creadas antes de estas columnas
 ALTER TABLE players ADD COLUMN IF NOT EXISTS suspects SMALLINT UNSIGNED NOT NULL DEFAULT 0;
 ALTER TABLE players ADD COLUMN IF NOT EXISTS hidden TINYINT(1) NOT NULL DEFAULT 0;
+ALTER TABLE players ADD COLUMN IF NOT EXISTS code_hash CHAR(64) CHARACTER SET ascii NULL;
+ALTER TABLE players ADD COLUMN IF NOT EXISTS progress TEXT NULL;
+ALTER TABLE players ADD UNIQUE KEY IF NOT EXISTS uq_code (code_hash);
 
 -- Freno contra registros en masa. La IP se guarda cifrada y se borra al día siguiente.
 CREATE TABLE IF NOT EXISTS signups (

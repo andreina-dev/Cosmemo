@@ -10,7 +10,8 @@ const ERRORS := {
     "offline": "No hay conexión. Revisa tu internet.",
     "nick_taken": "Ese apodo ya existe. Prueba con otro.",
     "nick_invalid": "Usa de 3 a 12 letras o números, sin espacios.",
-    "too_many": "Demasiados registros hoy. Prueba mañana.",
+    "too_many": "Demasiados intentos hoy. Prueba mañana.",
+    "bad_code": "Ese código no existe. Revísalo.",
 }
 
 var _body: Control
@@ -50,17 +51,14 @@ func _text(text: String, y: float, h: float, font_size: int, color: Color) -> La
     return l
 
 
-# ---------------------------------------------------------------- Registro
-
-func _show_form() -> void:
-    _new_body()
-    _text("Gana puntos con tus estrellas y compite cada semana.", 180, 80, 26, SOFT)
+## Cuadro para escribir, con el estilo del juego.
+func _field(hint: String, max_len: int, y: float) -> LineEdit:
     var edit := LineEdit.new()
-    edit.placeholder_text = tr("Tu apodo")
-    edit.max_length = 12
+    edit.placeholder_text = tr(hint)
+    edit.max_length = max_len
     edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
     edit.size = Vector2(500, 92)
-    edit.position = Vector2(110, 290)
+    edit.position = Vector2(110, y)
     edit.add_theme_font_size_override("font_size", 38)
     for st in ["normal", "focus"]:
         var sb := UI.panel_style()
@@ -68,30 +66,90 @@ func _show_form() -> void:
         sb.border_color = GOLD if st == "focus" else Color(0.5, 0.6, 1.0, 0.7)
         edit.add_theme_stylebox_override(st, sb)
     _body.add_child(edit)
+    return edit
+
+
+## Une el cuadro y el botón: envía, avisa si falla y, si sale bien, sigue con "done".
+func _connect_form(edit: LineEdit, btn: Button, msg: Label, action: Callable, done: Callable) -> void:
+    var send := func():
+        if btn.disabled:
+            return
+        btn.disabled = true
+        edit.editable = false
+        _set_msg(msg, "Un momento...", SOFT)
+        var err: String = await action.call(edit.text.strip_edges())
+        if not is_inside_tree() or not is_instance_valid(btn):
+            return
+        if err == "":
+            Sound.play("star")
+            done.call()
+            return
+        Sound.play("wrong")
+        _set_msg(msg, ERRORS.get(err, "Algo falló. Prueba otra vez."), RED)
+        btn.disabled = false
+        edit.editable = true
+    btn.pressed.connect(send)
+    edit.text_submitted.connect(func(_t): send.call())
+
+
+# ---------------------------------------------------------------- Registro
+
+func _show_form() -> void:
+    _new_body()
+    _text("Gana puntos con tus estrellas y compite cada semana.", 180, 80, 26, SOFT)
+    var edit := _field("Tu apodo", 12, 290)
     var msg := _text("De 3 a 12 letras o números.", 392, 60, 22, SOFT)
     var join := UI.button("Entrar a la Liga", Color("#2bb39a"), 32, Vector2(500, 90))
     join.position = Vector2(110, 466)
     _body.add_child(join)
-    _text("No uses tu nombre real. Los demás jugadores verán tu apodo, tus puntos y tus días seguidos. No pedimos correo ni contraseña. Para mayores de 13 años.", 580, 120, 20, Color(1, 1, 1, 0.65))
-    var send := func():
-        if join.disabled:
-            return
-        join.disabled = true
-        edit.editable = false
-        _set_msg(msg, "Un momento...", SOFT)
-        var err := await League.register(edit.text.strip_edges())
-        if not is_inside_tree():
-            return
-        if err == "":
-            Sound.play("star")
-            _show_table()
-            return
-        Sound.play("wrong")
-        _set_msg(msg, ERRORS.get(err, "Algo falló. Prueba otra vez."), RED)
-        join.disabled = false
-        edit.editable = true
-    join.pressed.connect(send)
-    edit.text_submitted.connect(func(_t): send.call())
+    var have := UI.button("Ya tengo un código", Color("#4a4f86"), 24, Vector2(500, 70))
+    have.position = Vector2(110, 576)
+    have.pressed.connect(_show_recover)
+    _body.add_child(have)
+    _text("No uses tu nombre real. Los demás jugadores verán tu apodo, tus puntos y tus días seguidos. No pedimos correo ni contraseña. Para mayores de 13 años.", 670, 130, 20, Color(1, 1, 1, 0.65))
+    _connect_form(edit, join, msg, League.register, _show_code)
+
+
+func _show_recover() -> void:
+    _new_body()
+    _text("Escribe tu código para recuperar tu apodo, puntos, récords y llama.", 180, 80, 26, SOFT)
+    var edit := _field("XXXX-XXXX-XXXX", 14, 290)
+    var msg := _text("Mayúsculas y guiones dan igual.", 392, 60, 22, SOFT)
+    var ok := UI.button("Recuperar mi cuenta", Color("#2bb39a"), 32, Vector2(500, 90))
+    ok.position = Vector2(110, 466)
+    _body.add_child(ok)
+    var back := UI.button("Volver", Color("#4a4f86"), 24, Vector2(500, 70))
+    back.position = Vector2(110, 576)
+    back.pressed.connect(_show_form)
+    _body.add_child(back)
+    _connect_form(edit, ok, msg, League.recover, _show_table)
+
+
+## Muestra el código para guardarlo.
+func _show_code() -> void:
+    _new_body()
+    _text("Tu código de recuperación", 200, 60, 34, GOLD)
+    var box := _text("Un momento...", 290, 100, 46, Color.WHITE)
+    if not await League.ensure_code():
+        if is_instance_valid(box):
+            _set_msg(box, ERRORS["offline"], RED)
+            box.add_theme_font_size_override("font_size", 24)
+    elif is_instance_valid(box):
+        box.text = League.code
+    if not is_inside_tree() or not is_instance_valid(box):
+        return
+    _text("Guárdalo: haz una captura de pantalla o cópialo. Si borras la app o cambias de teléfono, con él recuperas tu cuenta. No se lo des a nadie.", 400, 130, 24, SOFT)
+    var copy := UI.button("Copiar código", Color("#5b6cff"), 30, Vector2(500, 86))
+    copy.position = Vector2(110, 560)
+    copy.disabled = League.code == ""
+    copy.pressed.connect(func():
+        DisplayServer.clipboard_set(League.code)
+        copy.text = "¡Copiado!")
+    _body.add_child(copy)
+    var ok := UI.button("Listo", Color("#2bb39a"), 30, Vector2(500, 86))
+    ok.position = Vector2(110, 666)
+    ok.pressed.connect(_show_table)
+    _body.add_child(ok)
 
 
 func _set_msg(l: Label, text: String, color: Color) -> void:
@@ -117,6 +175,7 @@ func _show_table() -> void:
         again.pressed.connect(_show_table)
         _body.add_child(again)
         return
+    League.backup()
     var left := int(r["ends_in"])
     info.text = tr("La semana termina en %d d %d h") % [floori(left / 86400.0), floori((left % 86400) / 3600.0)]
 
@@ -157,9 +216,13 @@ func _show_table() -> void:
     panel.add_child(sl)
 
     var del := UI.button("Borrar mi cuenta", Color("#4a4f86"), 20, Vector2(260, 60))
-    del.position = Vector2(230, 1150)
+    del.position = Vector2(370, 1150)
     del.pressed.connect(_ask_delete)
     _body.add_child(del)
+    var mine_code := UI.button("Mi código", Color("#4a4f86"), 20, Vector2(260, 60))
+    mine_code.position = Vector2(90, 1150)
+    mine_code.pressed.connect(_show_code)
+    _body.add_child(mine_code)
 
 
 func _row(i: int, d: Dictionary) -> Control:

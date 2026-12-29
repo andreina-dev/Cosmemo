@@ -47,6 +47,19 @@ func best_time(scene: String) -> float:
     return _best[_id(scene)]["time"] if has_record(scene) else 0.0
 
 
+## Para la copia de la Liga espacial.
+func to_data() -> Dictionary:
+    return _best.duplicate(true)
+
+
+## Junta con lo que hay en el teléfono: se queda el mejor de cada juego.
+func merge(data: Dictionary) -> void:
+    for id in data:
+        var r = data[id]
+        if r is Dictionary and int(r.get("stars", 0)) > 0:
+            submit(str(id), int(r["stars"]), float(r.get("time", 0.0)))
+
+
 ## "res://scenes/order_game.tscn" -> "order_game"
 func _id(scene: String) -> String:
     return scene.get_file().get_basename()
