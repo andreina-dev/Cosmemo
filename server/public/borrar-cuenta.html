@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cosmemo: borrar mi cuenta / delete my account</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#05050f radial-gradient(circle at 80% 90%,#2a1550,transparent 60%);color:#d9e0ff;font:18px/1.5 system-ui,sans-serif;padding:32px 20px}
+main{max-width:520px;margin:auto}
+h1{color:#ffd84a;font-size:30px;line-height:1.2;margin:16px 0}
+.lang{display:flex;justify-content:flex-end;gap:8px}
+button{font:inherit;font-weight:600;border:0;border-radius:24px;padding:14px 22px;color:#fff;background:#4a4f86;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #ffd84a;outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.lang button{padding:8px 16px}.lang [aria-pressed=true]{background:#5b6cff}
+label{display:block;font-weight:600;margin:24px 0 8px}
+input{width:100%;font:600 24px/1.4 ui-monospace,monospace;text-align:center;text-transform:uppercase;padding:12px;border-radius:18px;border:3px solid #6f7fe0;background:#12142f;color:#fff}
+.go{width:100%;margin-top:16px}.red{background:#b83b50}
+#msg{min-height:28px;margin-top:16px;font-weight:600}.bad{color:#ff8f8f}.good{color:#8dff8a}
+a{color:#9db0ff}.small{font-size:16px;color:#b4bbdc}[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<div class="lang"><button type="button" data-l="es">ES</button><button type="button" data-l="en">EN</button></div>
+<h1 data-t="title"></h1>
+<p data-t="what"></p>
+<p data-t="keep"></p>
+<form id="f">
+<label for="code" data-t="label"></label>
+<input id="code" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" required>
+<button class="go" id="find" data-t="find"></button>
+</form>
+<div id="ask" hidden><p id="who"></p>
+<button class="go red" type="button" id="yes" data-t="yes"></button>
+<button class="go" type="button" id="no" data-t="no"></button></div>
+<p id="msg" role="status"></p>
+<p class="small"><span data-t="app"></span></p>
+<p class="small"><span data-t="lost"></span> <a href="mailto:semprundayana4@gmail.com?subject=Cosmemo">semprundayana4@gmail.com</a></p>
+<p class="small"><a href="https://github.com/andreina-dev/Cosmemo/blob/main/privacy-policy.md" data-t="policy"></a></p>
+</main>
+<script>
+const T={es:{title:"Borrar mi cuenta de Cosmemo",
+what:"Se borran de nuestro servidor tu apodo, tus puntos, tu copia de récords y tus días seguidos. Es inmediato y no se puede deshacer.",
+keep:"Los récords guardados en tu teléfono se quedan. Para quitarlos, desinstala la app.",
+label:"Tu código de recuperación",find:"Continuar",yes:"Sí, borrar para siempre",no:"No, cancelar",
+app:"También puedes hacerlo en el juego: Liga espacial → Borrar mi cuenta.",
+lost:"¿Perdiste tu código? Escríbenos con tu apodo:",policy:"Política de privacidad",
+who:n=>`Vas a borrar la cuenta «${n}».`,wait:"Un momento...",bad_code:"Ese código no existe. Revísalo.",too_many:"Demasiados intentos hoy. Prueba mañana.",
+fail:"Algo falló. Prueba otra vez.",done:"Listo. Tu cuenta y sus datos se borraron.",cancel:c=>`No se borró nada. Si el juego te pide entrar otra vez, usa tu código: ${c}`},
+en:{title:"Delete my Cosmemo account",
+what:"Your nickname, points, records backup and daily streak are deleted from our server. It happens right away and can't be undone.",
+keep:"Records saved on your phone stay. To remove them, uninstall the app.",
+label:"Your recovery code",find:"Continue",yes:"Yes, delete forever",no:"No, cancel",
+app:"You can also do this in the game: Space League → Delete my account.",
+lost:"Lost your code? Write to us with your nickname:",policy:"Privacy policy",
+who:n=>`You are about to delete the account “${n}”.`,wait:"One moment...",bad_code:"That code doesn't exist. Check it.",too_many:"Too many tries today. Try tomorrow.",
+fail:"Something went wrong. Try again.",done:"Done. Your account and its data were deleted.",cancel:c=>`Nothing was deleted. If the game asks you to join again, use your code: ${c}`}};
+const $=i=>document.getElementById(i);let l=(navigator.language||"").startsWith("es")?"es":"en",token="",nick="",last=null;
+function say(k,c,a){last=k?[k,c,a]:null;const v=k?T[l][k]:"";$("msg").textContent=typeof v==="function"?v(a):v;$("msg").className=c||""}
+function draw(){document.documentElement.lang=l;document.querySelectorAll("[data-t]").forEach(e=>e.textContent=T[l][e.dataset.t]);
+document.querySelectorAll("[data-l]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===l));if(nick)$("who").textContent=T[l].who(nick);if(last)say(...last)}
+document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{l=b.dataset.l;draw()});
+async function api(o){try{const r=await fetch("/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)});return await r.json()}catch{return{ok:false,error:"fail"}}}
+function err(e){say(e==="bad_code"||e==="too_many"?e:"fail","bad")}
+$("f").onsubmit=async e=>{e.preventDefault();$("find").disabled=true;say("wait");
+const r=await api({action:"recover",code:$("code").value});$("find").disabled=false;
+if(!r.ok)return err(r.error);token=r.token;nick=r.nick;say("");$("who").textContent=T[l].who(nick);$("f").hidden=true;$("ask").hidden=false;$("no").focus()};
+$("no").onclick=()=>{token=nick="";$("ask").hidden=true;$("f").hidden=false;say("cancel","",$("code").value.toUpperCase())};
+$("yes").onclick=async()=>{$("yes").disabled=$("no").disabled=true;say("wait");const r=await api({action:"delete",token});
+$("yes").disabled=$("no").disabled=false;if(!r.ok)return err(r.error);token=nick="";$("code").value="";$("ask").hidden=true;say("done","good")};
+draw();
+</script>
+</body>
+</html>

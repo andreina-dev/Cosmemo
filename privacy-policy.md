@@ -22,7 +22,7 @@ Cosmemo es un juego educativo de astronomía creado por Dayana Semprún (andrein
 - Una copia de tus récords y tu llama, para devolvértelos si recuperas la cuenta con tu código. De ese código solo guardamos una versión transformada.
 - Tu dirección IP, que usamos solo para frenar los registros y los intentos en masa. La guardamos transformada en un código, y se borra a partir del día siguiente.
 
-No pedimos nombre real, correo ni contraseña. No vendemos ni compartimos estos datos con anunciantes. El servidor está alojado en Hostinger. Puedes borrar tu cuenta y todos sus datos cuando quieras: Liga espacial → Borrar mi cuenta. También puedes pedirlo por correo.
+No pedimos nombre real, correo ni contraseña. No vendemos ni compartimos estos datos con anunciantes. El servidor está alojado en Hostinger. Puedes borrar tu cuenta y todos sus datos cuando quieras: Liga espacial → Borrar mi cuenta, o en [esta página](https://touching-goldenrod-quetzal-88.hostingersite.com/borrar-cuenta.html) con tu código. También puedes pedirlo por correo.
 
 **Niños:** el juego es apto para todas las edades. La Liga espacial es para mayores de 13 años.
 
@@ -50,7 +50,7 @@ Cosmemo is an educational astronomy game made by Dayana Semprún (andreina-dev).
 - A copy of your records and streak, to give them back if you recover your account with your code. We only store a transformed version of that code.
 - Your IP address, used only to stop mass sign-ups and attempts. We store it turned into a code, and it is deleted from the next day on.
 
-We do not ask for your real name, email or password. We do not sell or share this data with advertisers. The server is hosted by Hostinger. You can delete your account and all its data at any time: Space League → Delete my account. You can also ask by email.
+We do not ask for your real name, email or password. We do not sell or share this data with advertisers. The server is hosted by Hostinger. You can delete your account and all its data at any time: Space League → Delete my account, or on [this page](https://touching-goldenrod-quetzal-88.hostingersite.com/borrar-cuenta.html) with your code. You can also ask by email.
 
 **Children:** the game is suitable for all ages. The Space League is for players aged 13 and over.
 
