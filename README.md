@@ -23,6 +23,7 @@
 - Español e inglés con `TranslationServer` (selector ES | EN).
 - Pantalla adaptable a teléfonos altos (centrado vertical).
 - Puntuación con estrellas, tiempo y movimientos.
+- Récords guardados en el teléfono: el mejor resultado de cada juego se ve en el menú.
 
 ## Tecnologías / Tech
 
@@ -36,6 +37,7 @@ scenes/        Escenas (menú y 4 juegos)
 scripts/
   data.gd        Datos de planetas y lunas + idioma
   lang_en.gd     Traducciones al inglés
+  records.gd     Récords guardados en el teléfono
   ui.gd          Botones, barra superior, avisos, pantalla final
   sound.gd       Música y efectos sintetizados
   planet_view.gd Dibujo animado de planetas

@@ -139,7 +139,7 @@ func _ready() -> void:
     add_child(box)
 
     for g in UI.GAMES:
-        var gb := UI.button(g[0], Color(g[1]), 32, Vector2(500, 92))
+        var gb := UI.game_button(g, Vector2(500, 92))
         gb.pressed.connect(UI.go_to.bind(g[2]))
         box.add_child(gb)
     var b3 := UI.button("Cómo jugar", Color("#2bb39a"), 30, Vector2(500, 80))

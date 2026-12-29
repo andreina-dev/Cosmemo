@@ -1,6 +1,6 @@
 # Cosmemo — Política de privacidad / Privacy Policy
 
-**Última actualización / Last updated:** 6 de diciembre de 2026 / December 6, 2026
+**Última actualización / Last updated:** 29 de diciembre de 2026 / December 29, 2026
 
 ---
 
@@ -14,7 +14,7 @@ Cosmemo es un juego educativo de astronomía creado por Dayana Semprún (andrein
 - No usa internet: la app no tiene permiso de conexión a internet.
 - No tiene anuncios, ni analíticas, ni herramientas de terceros que recojan datos.
 - No pide acceso a la cámara, al micrófono, a la ubicación ni a los contactos.
-- Solo guarda en tu propio teléfono dos ajustes del juego: el idioma elegido y el sonido (activado o desactivado). Esos ajustes nunca salen de tu dispositivo y se borran al desinstalar la app.
+- Solo guarda en tu propio teléfono el idioma elegido, el sonido (activado o desactivado) y tus récords de cada juego (estrellas y tiempo). Esos datos nunca salen de tu dispositivo y se borran al desinstalar la app.
 
 **Niños:** Cosmemo es apto para todas las edades. Como no recopila ningún dato, tampoco recopila datos de niños.
 
@@ -34,7 +34,7 @@ Cosmemo is an educational astronomy game made by Dayana Semprún (andreina-dev).
 - It does not use the internet: the app has no internet permission.
 - No ads, no analytics and no third-party tools that collect data.
 - It does not ask for camera, microphone, location or contacts access.
-- It only saves two game settings on your own phone: the chosen language and sound (on or off). These settings never leave your device and are deleted when you uninstall the app.
+- It only saves on your own phone the chosen language, the sound setting (on or off) and your best result in each game (stars and time). This information never leaves your device and is deleted when you uninstall the app.
 
 **Children:** Cosmemo is suitable for all ages. Because it collects no data, it collects no data from children.
 

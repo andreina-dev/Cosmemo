@@ -22,6 +22,7 @@ config/icon="res://icon.svg"
 [autoload]
 
 Data="*res://scripts/data.gd"
+Records="*res://scripts/records.gd"
 UI="*res://scripts/ui.gd"
 Sound="*res://scripts/sound.gd"
 

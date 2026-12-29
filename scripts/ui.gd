@@ -260,6 +260,36 @@ func burst(host: Node, pos: Vector2, color: Color) -> void:
     host.add_child(b)
 
 
+## Tres estrellas pequeñas a partir de "pos" (centro de la primera).
+func draw_small_stars(item: CanvasItem, pos: Vector2, count: int, r: float = 13.0) -> void:
+    for i in 3:
+        var col := Color("#ffd84a") if i < count else Color(0, 0, 0, 0.28)
+        item.draw_colored_polygon(star_points(pos + Vector2(i * r * 2.15, 0), r, r * 0.45), col)
+
+
+func _draw_record_stars(l: Label, count: int) -> void:
+    var text_w := l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x
+    draw_small_stars(l, Vector2(l.size.x / 2.0 + text_w / 2.0 + 28.0, l.size.y / 2.0), count)
+
+
+## Botón de juego del menú: nombre a la izquierda y récord (estrellas y tiempo) a la derecha.
+func game_button(game: Array, min_size: Vector2) -> Button:
+    var b := button(game[0], Color(game[1]), 30, min_size)
+    b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+    var played: bool = Records.has_record(game[2])
+    var stars := Control.new()
+    stars.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    stars.position = Vector2(min_size.x - 94.0, 32.0 if played else 43.0)
+    stars.draw.connect(draw_small_stars.bind(stars, Vector2.ZERO, Records.best_stars(game[2])))
+    b.add_child(stars)
+    if played:
+        var t := label(fmt_time(Records.best_time(game[2])), 20)
+        t.size = Vector2(100, 28)
+        t.position = Vector2(min_size.x - 116.0, 48.0)
+        b.add_child(t)
+    return b
+
+
 func star_points(c: Vector2, r_out: float, r_in: float) -> PackedVector2Array:
     var pts := PackedVector2Array()
     for i in 10:
@@ -272,7 +302,8 @@ func star_points(c: Vector2, r_out: float, r_in: float) -> PackedVector2Array:
 ## Pantalla de resultado con estrellas y botones.
 ## actions = [[texto, color, Callable], ...]
 ## Pantalla final: estrellas, "Jugar de nuevo", los otros juegos y "Menú".
-func show_result(host: Node, title: String, subtitle: String, stars: int, current_scene: String) -> void:
+func show_result(host: Node, title: String, subtitle: String, stars: int, time: float, current_scene: String) -> void:
+    var is_new := Records.submit(current_scene, stars, time)
     var layer := CanvasLayer.new()
     layer.layer = 30
     host.add_child(layer)
@@ -300,6 +331,12 @@ func show_result(host: Node, title: String, subtitle: String, stars: int, curren
     v.add_child(row)
     var sl := label(subtitle, 28, Color(0.85, 0.88, 1.0))
     v.add_child(sl)
+    var rec_text := tr("¡Nuevo récord!") if is_new else tr("Tu récord: %s") % fmt_time(Records.best_time(current_scene))
+    var rl := label(rec_text, 28, Color("#8dff8a") if is_new else Color("#ffd84a"))
+    v.add_child(rl)
+    if not is_new:
+        # Las estrellas del récord, dibujadas al lado del tiempo
+        rl.draw.connect(_draw_record_stars.bind(rl, Records.best_stars(current_scene)))
     var again := button("Jugar de nuevo", Color("#2bb39a"), 32, Vector2(560, 84))
     again.pressed.connect(go_to.bind(current_scene))
     v.add_child(again)

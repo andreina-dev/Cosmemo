@@ -25,6 +25,9 @@ const EN := {
     "Tiempo: %s   Errores: %d": "Time: %s   Mistakes: %d",
     "Movimientos: %d   Tiempo: %s": "Moves: %d   Time: %s",
 
+    "¡Nuevo récord!": "New record!",
+    "Tu récord: %s": "Your record: %s",
+
     # --- Intro ---
     "Explora el Sistema Solar": "Explore the Solar System",
     "Toca para empezar": "Tap to start",

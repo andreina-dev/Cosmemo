@@ -385,4 +385,4 @@ func _finish() -> void:
     await get_tree().create_timer(1.2).timeout
     var stars := 3 if _errors == 0 else (2 if _errors <= 3 else 1)
     var by_size := mode == "size"
-    UI.show_result(self, "¡Ordenados por tamaño!" if by_size else "¡Sistema Solar completo!", tr("Tiempo: %s   Errores: %d") % [UI.fmt_time(_time), _errors], stars, scene_file_path)
+    UI.show_result(self, "¡Ordenados por tamaño!" if by_size else "¡Sistema Solar completo!", tr("Tiempo: %s   Errores: %d") % [UI.fmt_time(_time), _errors], stars, _time, scene_file_path)

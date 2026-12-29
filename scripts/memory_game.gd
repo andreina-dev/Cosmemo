@@ -218,4 +218,4 @@ func _finish() -> void:
     var score := _moves + _hints
     var n := _planet_ids.size()
     var stars := 3 if score <= int(n * 1.5) else (2 if score <= int(n * 2.25) else 1)
-    UI.show_result(self, "¡Memoria de astronauta!", tr("Movimientos: %d   Tiempo: %s") % [_moves, UI.fmt_time(_time)], stars, scene_file_path)
+    UI.show_result(self, "¡Memoria de astronauta!", tr("Movimientos: %d   Tiempo: %s") % [_moves, UI.fmt_time(_time)], stars, _time, scene_file_path)
