@@ -4,6 +4,14 @@
 
 **EN:** Educational astronomy game for Android made with **Godot 4.7**. Sort the planets, discover what they are made of and match each moon with its planet while training your memory.
 
+<p align="center">
+<img src="store/readme/menu.jpg" width="19%" alt="Main menu">
+<img src="store/readme/order.jpg" width="19%" alt="Order the planets from the Sun">
+<img src="store/readme/moons.jpg" width="19%" alt="Match each moon with its planet">
+<img src="store/readme/league.jpg" width="19%" alt="Weekly online league, with sample players">
+<img src="store/readme/library.jpg" width="19%" alt="Library of discovered facts">
+</p>
+
 ---
 
 ## Juegos / Games
@@ -31,6 +39,7 @@
 ## Tecnologías / Tech
 
 - Godot 4.7 (GDScript), renderer *Compatibility* para máxima compatibilidad en Android.
+- API de la Liga en PHP 8 con MySQL (PDO), sin frameworks.
 - Exportación Android (AAB para Google Play, arm64-v8a, target SDK 36).
 
 ## Estructura / Structure
