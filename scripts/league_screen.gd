@@ -11,6 +11,7 @@ const ERRORS := {
     "nick_taken": "Ese apodo ya existe. Prueba con otro.",
     "nick_invalid": "Usa de 3 a 12 letras o números, sin espacios.",
     "too_many": "Demasiados intentos hoy. Prueba mañana.",
+    "bad_year": "Escribe un año de 4 números.",
     "bad_code": "Ese código no existe. Revísalo.",
 }
 
@@ -94,7 +95,38 @@ func _connect_form(edit: LineEdit, btn: Button, msg: Label, action: Callable, do
 
 # ---------------------------------------------------------------- Registro
 
+## Pregunta neutral: no dice qué edad hace falta, para no invitar a mentir.
+func _show_age() -> void:
+    _new_body()
+    _text("Gana puntos con tus estrellas y compite cada semana.", 180, 80, 26, SOFT)
+    _text("¿En qué año naciste?", 284, 60, 34, Color.WHITE)
+    var edit := _field("Año", 4, 356)
+    edit.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER
+    var msg := _text("Escribe los 4 números.", 458, 60, 24, SOFT)
+    var ok := UI.button("Continuar", Color("#2bb39a"), 32, Vector2(500, 90))
+    ok.position = Vector2(110, 532)
+    _body.add_child(ok)
+    _text("Tu respuesta se queda en este teléfono.", 646, 60, 23, Color(1, 1, 1, 0.65))
+    _connect_form(edit, ok, msg, League.set_birth_year, _show_form)
+
+
+func _show_not_available() -> void:
+    _new_body()
+    _text("La Liga espacial no está disponible para ti por ahora.", 220, 100, 32, Color.WHITE)
+    _text("Tus estrellas, récords, llama y biblioteca funcionan igual. ¡Sigue explorando!", 350, 120, 28, SOFT)
+    var ok := UI.button("Seguir jugando", Color("#2bb39a"), 32, Vector2(500, 90))
+    ok.position = Vector2(110, 510)
+    ok.pressed.connect(UI.go_to.bind("res://scenes/main_menu.tscn"))
+    _body.add_child(ok)
+
+
 func _show_form() -> void:
+    if not League.age_ok():
+        if League.age_asked():
+            _show_not_available()
+        else:
+            _show_age()
+        return
     _new_body()
     _text("Gana puntos con tus estrellas y compite cada semana.", 180, 80, 26, SOFT)
     var edit := _field("Tu apodo", 12, 290)
@@ -106,7 +138,7 @@ func _show_form() -> void:
     have.position = Vector2(110, 576)
     have.pressed.connect(_show_recover)
     _body.add_child(have)
-    _text("No uses tu nombre real. Los demás jugadores verán tu apodo, tus puntos y tus días seguidos. No pedimos correo ni contraseña. Para mayores de 13 años.", 664, 160, 23, Color(1, 1, 1, 0.65))
+    _text("No uses tu nombre real. Los demás jugadores verán tu apodo, tus puntos y tus días seguidos. No pedimos correo ni contraseña.", 664, 160, 23, Color(1, 1, 1, 0.65))
     _connect_form(edit, join, msg, League.register, _show_code)
 
 

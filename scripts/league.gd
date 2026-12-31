@@ -12,6 +12,7 @@ signal ticket_ready
 var nick := ""
 var code := ""   # código para recuperar la cuenta en otro teléfono
 var _token := ""
+var _age_from := 0   # año desde el que puede entrar (0 = no se ha preguntado, 1 = ya puede)
 var _ticket := ""
 var _asking := false
 var _play := 0   # número de partida, para ignorar respuestas viejas
@@ -23,6 +24,33 @@ func _ready() -> void:
         nick = str(cfg.get_value("liga", "apodo", ""))
         code = str(cfg.get_value("liga", "codigo", ""))
         _token = str(cfg.get_value("liga", "llave", ""))
+        _age_from = int(cfg.get_value("liga", "edad", 0))
+
+
+## Edad: la Liga guarda datos en el servidor, así que es para mayores de 13.
+## La respuesta se queda en el teléfono y nunca se envía.
+func age_asked() -> bool:
+    return _age_from > 0
+
+
+func age_ok() -> bool:
+    return _age_from > 0 and _this_year() >= _age_from
+
+
+## Recibe el año de nacimiento. Devuelve "" si es un año posible.
+func set_birth_year(text: String) -> String:
+    var year := int(text)
+    if text.length() != 4 or not text.is_valid_int() or year > _this_year() or year < _this_year() - 110:
+        return "bad_year"
+    # Solo con el año no se sabe si ya cumplió: se espera al año en que cumple 14.
+    # A quien ya puede entrar no le guardamos el año.
+    _age_from = year + 14 if year + 14 > _this_year() else 1
+    _save()
+    return ""
+
+
+func _this_year() -> int:
+    return int(Time.get_date_dict_from_system()["year"])
 
 
 func joined() -> bool:
@@ -160,4 +188,5 @@ func _save() -> void:
     cfg.set_value("liga", "apodo", nick)
     cfg.set_value("liga", "codigo", code)
     cfg.set_value("liga", "llave", _token)
+    cfg.set_value("liga", "edad", _age_from)
     cfg.save(PATH)

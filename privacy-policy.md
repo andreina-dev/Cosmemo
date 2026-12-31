@@ -1,6 +1,6 @@
 # Cosmemo — Política de privacidad / Privacy Policy
 
-**Última actualización / Last updated:** 29 de diciembre de 2026 / December 29, 2026
+**Última actualización / Last updated:** 31 de diciembre de 2026 / December 31, 2026
 
 ---
 
@@ -24,7 +24,7 @@ Cosmemo es un juego educativo de astronomía creado por Dayana Semprún (andrein
 
 No pedimos nombre real, correo ni contraseña. No vendemos ni compartimos estos datos con anunciantes. El servidor está alojado en Hostinger. Puedes borrar tu cuenta y todos sus datos cuando quieras: Liga espacial → Borrar mi cuenta, o en [esta página](https://touching-goldenrod-quetzal-88.hostingersite.com/borrar-cuenta.html) con tu código. También puedes pedirlo por correo.
 
-**Niños:** el juego es apto para todas las edades. La Liga espacial es para mayores de 13 años.
+**Niños:** el juego es apto para todas las edades. La Liga espacial es solo para mayores de 13 años: antes de entrar, el juego pregunta el año de nacimiento. Esa respuesta se queda en el teléfono y no se envía. Quien no tiene la edad puede jugar todo lo demás, y no recogemos sus datos.
 
 **Cambios:** si esta política cambia, se publicará aquí con una nueva fecha.
 
@@ -52,7 +52,7 @@ Cosmemo is an educational astronomy game made by Dayana Semprún (andreina-dev).
 
 We do not ask for your real name, email or password. We do not sell or share this data with advertisers. The server is hosted by Hostinger. You can delete your account and all its data at any time: Space League → Delete my account, or on [this page](https://touching-goldenrod-quetzal-88.hostingersite.com/borrar-cuenta.html) with your code. You can also ask by email.
 
-**Children:** the game is suitable for all ages. The Space League is for players aged 13 and over.
+**Children:** the game is suitable for all ages. The Space League is only for players aged 13 and over: before joining, the game asks for the year of birth. That answer stays on the phone and is not sent. Players who are not old enough can play everything else, and we do not collect their data.
 
 **Changes:** if this policy changes, the new version will be posted here with a new date.
 
