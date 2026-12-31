@@ -144,7 +144,7 @@ const EN := {
     "%s es una luna de %s": "%s is a moon of %s",
     "%s no es luna de %s": "%s is not a moon of %s",
     "¡%d lunas en su lugar!": "%d moons in place!",
-    "¡Experta en lunas!": "Moon expert!",
+    "¡Genio en lunas!": "Moon expert!",
 
     # --- Planetas ---
     "Mercurio": "Mercury",
