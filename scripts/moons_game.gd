@@ -35,7 +35,7 @@ func _ready() -> void:
     add_child(Starfield.new())
     _bar = UI.top_bar(self, "Lunas de cada planeta")
 
-    _msg_lbl = UI.label("Arrastra la luna a su planeta (o toca el planeta)", 20, Color(0.85, 0.88, 1.0))
+    _msg_lbl = UI.label("Arrastra la luna a su planeta (o toca el planeta)", 24, Color(0.85, 0.88, 1.0))
     _msg_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     _msg_lbl.size = Vector2(680, 70)
     _msg_lbl.position = Vector2(20, 110)
@@ -53,11 +53,11 @@ func _ready() -> void:
         z.scale = Vector2.ZERO
         z.create_tween().tween_property(z, "scale", Vector2.ONE, 0.45).set_delay(k * 0.07).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
-    var note := UI.label("Mercurio y Venus no tienen lunas", 18, Color(1, 1, 1, 0.5))
+    var note := UI.label("Mercurio y Venus no tienen lunas", 22, Color(1, 1, 1, 0.5))
     note.size = Vector2(680, 30)
     note.position = Vector2(20, 712)
     add_child(note)
-    _progress_lbl = UI.label("", 22, Color("#ffd84a"))
+    _progress_lbl = UI.label("", 26, Color("#ffd84a"))
     _progress_lbl.size = Vector2(680, 34)
     _progress_lbl.position = Vector2(20, 750)
     add_child(_progress_lbl)
@@ -101,7 +101,7 @@ func _next_moon() -> void:
     nl.size = Vector2(CARD_SIZE.x, 44)
     nl.position = Vector2(0, 150)
     _card.add_child(nl)
-    var q := UI.label("¿De qué planeta es?", 18, Color(1, 1, 1, 0.6))
+    var q := UI.label("¿De qué planeta es?", 21, Color(1, 1, 1, 0.6))
     q.size = Vector2(CARD_SIZE.x, 30)
     q.position = Vector2(0, 200)
     _card.add_child(q)
@@ -224,6 +224,6 @@ func _finish() -> void:
     _running = false
     _progress_lbl.text = tr("¡%d lunas en su lugar!") % ROUNDS
     Sound.play("win")
-    await get_tree().create_timer(1.2).timeout
+    await get_tree().create_timer(2.2).timeout
     var stars := 3 if _errors <= 1 else (2 if _errors <= 4 else 1)
     UI.show_result(self, "¡Experta en lunas!", tr("Tiempo: %s   Errores: %d") % [UI.fmt_time(_time), _errors], stars, _time, scene_file_path)

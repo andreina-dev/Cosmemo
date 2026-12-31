@@ -27,6 +27,8 @@ const EN := {
 
     "¡Nuevo récord!": "New record!",
     "Tu récord: %s": "Your record: %s",
+    "Antes: %s": "Before: %s",
+    "Siguiente: %s": "Next: %s",
 
     # --- Llama de días ---
     "¡Llama encendida!": "Streak started!",

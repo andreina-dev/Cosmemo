@@ -50,7 +50,7 @@ func _ready() -> void:
         arrow.size = Vector2(60, 50)
         arrow.position = Vector2(SLOT_X - 30, 200)
         add_child(arrow)
-        var big := UI.label("Más grande", 20, Color("#ffb05c"))
+        var big := UI.label("Más grande", 22, Color("#ffb05c"))
         big.size = Vector2(160, 30)
         big.position = Vector2(SLOT_X - 80, SLOT_Y0 + 7 * SLOT_DY + 50)
         add_child(big)
@@ -66,10 +66,10 @@ func _ready() -> void:
         add_child(sun_lbl)
 
     var intro := "Arrastra cada planeta: del más pequeño al más grande" if by_size else "Arrastra cada planeta a su lugar, del Sol hacia afuera"
-    _msg_lbl = UI.label(intro, 20, Color(0.85, 0.88, 1.0))
+    _msg_lbl = UI.label(intro, 24, Color(0.85, 0.88, 1.0))
     _msg_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    _msg_lbl.size = Vector2(320, 80)
-    _msg_lbl.position = Vector2(232, 120)
+    _msg_lbl.size = Vector2(340, 100)
+    _msg_lbl.position = Vector2(232, 108)
     add_child(_msg_lbl)
     _msg_lbl.resized.connect(func(): _msg_lbl.pivot_offset = _msg_lbl.size / 2.0)
 
@@ -381,7 +381,7 @@ func _finish() -> void:
         tw.tween_property(pv, "scale", Vector2(1.3, 1.3), 0.15)
         tw.tween_property(pv, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK)
     Sound.play("win")
-    await get_tree().create_timer(1.2).timeout
+    await get_tree().create_timer(2.2).timeout
     var stars := 3 if _errors == 0 else (2 if _errors <= 3 else 1)
     var by_size := mode == "size"
     UI.show_result(self, "¡Ordenados por tamaño!" if by_size else "¡Sistema Solar completo!", tr("Tiempo: %s   Errores: %d") % [UI.fmt_time(_time), _errors], stars, _time, scene_file_path)

@@ -132,7 +132,7 @@ func panel_style(bg: Color = Color(0.07, 0.08, 0.19, 0.95), border: Color = Colo
 ## Barra superior común: botón Menú, título, movimientos y tiempo.
 func top_bar(host: Control, title: String) -> Dictionary:
     League.begin(host.scene_file_path)
-    var back := button("Menú", Color("#3a3f6b"), 22, Vector2(120, 56))
+    var back := button("Menú", Color("#3a3f6b"), 24, Vector2(120, 56))
     back.position = Vector2(18, 24)
     back.pressed.connect(go_to.bind("res://scenes/main_menu.tscn"))
     host.add_child(back)
@@ -143,11 +143,11 @@ func top_bar(host: Control, title: String) -> Dictionary:
     var snd := sound_button()
     snd.position = Vector2(474, 24)
     host.add_child(snd)
-    var m := label("Mov: 0", 20, Color(0.8, 0.85, 1.0), HORIZONTAL_ALIGNMENT_RIGHT)
+    var m := label("Mov: 0", 24, Color(0.8, 0.85, 1.0), HORIZONTAL_ALIGNMENT_RIGHT)
     m.size = Vector2(150, 32)
     m.position = Vector2(552, 22)
     host.add_child(m)
-    var tm := label("0:00", 20, Color(0.8, 0.85, 1.0), HORIZONTAL_ALIGNMENT_RIGHT)
+    var tm := label("0:00", 24, Color(0.8, 0.85, 1.0), HORIZONTAL_ALIGNMENT_RIGHT)
     tm.size = Vector2(150, 32)
     tm.position = Vector2(552, 58)
     host.add_child(tm)
@@ -233,8 +233,8 @@ func toast(host: Node, title: String, body: String, color: Color, at_top: bool =
     p.add_theme_stylebox_override("panel", ts)
     var v := VBoxContainer.new()
     v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    var tl := label(title, 24, color, HORIZONTAL_ALIGNMENT_LEFT)
-    var bl := label(body, 19, Color(0.9, 0.92, 1.0), HORIZONTAL_ALIGNMENT_LEFT)
+    var tl := label(title, 28, color, HORIZONTAL_ALIGNMENT_LEFT)
+    var bl := label(body, 25, Color(0.9, 0.92, 1.0), HORIZONTAL_ALIGNMENT_LEFT)
     bl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     bl.custom_minimum_size = Vector2(624, 0)
     v.add_child(tl)
@@ -246,12 +246,19 @@ func toast(host: Node, title: String, body: String, color: Color, at_top: bool =
     await host.get_tree().process_frame
     if not is_instance_valid(p):
         return
-    var target_y: float = 12.0 if at_top else vs.y - p.size.y - 16.0
+    var target_y: float = 12.0 + _safe_top(vs) if at_top else vs.y - p.size.y - 16.0
     var tw := p.create_tween()
     tw.tween_property(p, "position:y", target_y, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-    tw.tween_interval(3.5)
+    tw.tween_interval(clampf(tr(body).length() * 0.045, 3.5, 7.0))   # más texto, más tiempo para leer
     tw.tween_property(p, "modulate:a", 0.0, 0.4)
     tw.tween_callback(layer.queue_free)
+
+
+## Espacio de la cámara del teléfono, para que no tape los avisos de arriba.
+func _safe_top(vs: Vector2) -> float:
+    if not OS.has_feature("mobile"):
+        return 0.0
+    return DisplayServer.get_display_safe_area().position.y * vs.y / maxf(1.0, DisplayServer.window_get_size().y)
 
 
 func burst(host: Node, pos: Vector2, color: Color) -> void:
@@ -303,7 +310,7 @@ func _flame_points(c: Vector2, h: float) -> PackedVector2Array:
 
 func _draw_label_flame(l: Label) -> void:
     var text_w := l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x
-    draw_flame(l, Vector2(l.size.x / 2.0 - text_w / 2.0 - 26.0, l.size.y / 2.0), 34.0, true)
+    draw_flame(l, Vector2(l.size.x / 2.0 - text_w / 2.0 - 28.0, l.size.y / 2.0), 34.0, true)
 
 
 ## Llama con el número de días para el menú. Al tocarla explica cómo funciona.
@@ -325,7 +332,7 @@ func streak_button(host: Node) -> Button:
 
 
 func _draw_record_stars(l: Label, count: int) -> void:
-    var text_w := l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x
+    var text_w := l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x
     draw_small_stars(l, Vector2(l.size.x / 2.0 + text_w / 2.0 + 28.0, l.size.y / 2.0), count)
 
 
@@ -340,7 +347,7 @@ func game_button(game: Array, min_size: Vector2) -> Button:
     stars.draw.connect(draw_small_stars.bind(stars, Vector2.ZERO, Records.best_stars(game[2])))
     b.add_child(stars)
     if played:
-        var t := label(fmt_time(Records.best_time(game[2])), 20)
+        var t := label(fmt_time(Records.best_time(game[2])), 22)
         t.size = Vector2(100, 28)
         t.position = Vector2(min_size.x - 116.0, 48.0)
         b.add_child(t)
@@ -356,10 +363,28 @@ func star_points(c: Vector2, r_out: float, r_in: float) -> PackedVector2Array:
     return pts
 
 
-## Pantalla de resultado con estrellas y botones.
-## actions = [[texto, color, Callable], ...]
-## Pantalla final: estrellas, "Jugar de nuevo", los otros juegos y "Menú".
+## El juego que sigue en la lista; después del último, vuelve al primero.
+func _next_game(scene: String) -> Array:
+    for i in GAMES.size():
+        if GAMES[i][2] == scene:
+            return GAMES[(i + 1) % GAMES.size()]
+    return GAMES[0]
+
+
+## Deja espacio a un lado del texto para un dibujo, y así el conjunto queda centrado.
+func _with_side(l: Label, left: int, right: int) -> MarginContainer:
+    var m := MarginContainer.new()
+    m.add_theme_constant_override("margin_left", left)
+    m.add_theme_constant_override("margin_right", right)
+    m.add_child(l)
+    return m
+
+
+## Pantalla final: estrellas, récord, "Jugar de nuevo", el siguiente juego y "Menú".
 func show_result(host: Node, title: String, subtitle: String, stars: int, time: float, current_scene: String) -> void:
+    var had_record := Records.has_record(current_scene)
+    var old_stars := Records.best_stars(current_scene)
+    var old_time := Records.best_time(current_scene)
     var is_new := Records.submit(current_scene, stars, time)
     var flame_up := Streak.mark_played()
     var layer := CanvasLayer.new()
@@ -389,32 +414,33 @@ func show_result(host: Node, title: String, subtitle: String, stars: int, time: 
     v.add_child(row)
     var sl := label(subtitle, 28, Color(0.85, 0.88, 1.0))
     v.add_child(sl)
-    var rec_text := tr("¡Nuevo récord!") if is_new else tr("Tu récord: %s") % fmt_time(Records.best_time(current_scene))
-    var rl := label(rec_text, 28, Color("#8dff8a") if is_new else Color("#ffd84a"))
-    v.add_child(rl)
-    if not is_new:
-        # Las estrellas del récord, dibujadas al lado del tiempo
-        rl.draw.connect(_draw_record_stars.bind(rl, Records.best_stars(current_scene)))
+    if is_new:
+        v.add_child(label("¡Nuevo récord!", 32, Color("#8dff8a")))
+    if had_record:
+        # El récord anterior (o el actual, si no se superó) con sus estrellas
+        var rec_text := (tr("Antes: %s") if is_new else tr("Tu récord: %s")) % fmt_time(old_time)
+        var rl := label(rec_text, 26, Color(0.85, 0.88, 1.0) if is_new else Color("#ffd84a"))
+        rl.draw.connect(_draw_record_stars.bind(rl, old_stars))
+        v.add_child(_with_side(rl, 0, 96))
     if flame_up:
         var days := Streak.current()
         var days_text := tr("¡Llama encendida!") if days == 1 else tr("¡%d días seguidos!") % days
         var fl := label(days_text, 28, Color("#ffb05c"))
         fl.draw.connect(_draw_label_flame.bind(fl))
-        v.add_child(fl)
+        v.add_child(_with_side(fl, 46, 0))
     if League.joined():
-        var ll := label("Liga espacial: enviando...", 24, Color(0.85, 0.88, 1.0))
+        var ll := label("Liga espacial: enviando...", 28, Color(0.85, 0.88, 1.0))
         v.add_child(ll)
         _send_to_league(ll, stars)
-    var again := button("Jugar de nuevo", Color("#2bb39a"), 32, Vector2(560, 84))
+    var again := button("Jugar de nuevo", Color("#2bb39a"), 36, Vector2(560, 100))
     again.pressed.connect(go_to.bind(current_scene))
     v.add_child(again)
-    for g in GAMES:
-        if g[2] == current_scene:
-            continue
-        var b := button(g[0], Color(g[1]), 28, Vector2(560, 72))
-        b.pressed.connect(go_to.bind(g[2]))
-        v.add_child(b)
-    var menu := button("Menú", Color("#3a3f6b"), 28, Vector2(560, 72))
+    var next: Array = _next_game(current_scene)
+    var nb := button(tr("Siguiente: %s") % tr(next[0]), Color(next[1]), 28, Vector2(560, 80))
+    nb.pressed.connect(go_to.bind(next[2]))
+    v.add_child(nb)
+    var menu := button("Menú", Color("#3a3f6b"), 26, Vector2(240, 66))
+    menu.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
     menu.pressed.connect(go_to.bind("res://scenes/main_menu.tscn"))
     v.add_child(menu)
 

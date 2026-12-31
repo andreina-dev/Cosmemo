@@ -106,7 +106,7 @@ func _show_form() -> void:
     have.position = Vector2(110, 576)
     have.pressed.connect(_show_recover)
     _body.add_child(have)
-    _text("No uses tu nombre real. Los demás jugadores verán tu apodo, tus puntos y tus días seguidos. No pedimos correo ni contraseña. Para mayores de 13 años.", 670, 130, 20, Color(1, 1, 1, 0.65))
+    _text("No uses tu nombre real. Los demás jugadores verán tu apodo, tus puntos y tus días seguidos. No pedimos correo ni contraseña. Para mayores de 13 años.", 664, 160, 23, Color(1, 1, 1, 0.65))
     _connect_form(edit, join, msg, League.register, _show_code)
 
 
@@ -215,11 +215,11 @@ func _show_table() -> void:
     sl.position = Vector2(0, 50)
     panel.add_child(sl)
 
-    var del := UI.button("Borrar mi cuenta", Color("#4a4f86"), 20, Vector2(260, 60))
+    var del := UI.button("Borrar mi cuenta", Color("#4a4f86"), 23, Vector2(260, 60))
     del.position = Vector2(370, 1150)
     del.pressed.connect(_ask_delete)
     _body.add_child(del)
-    var mine_code := UI.button("Mi código", Color("#4a4f86"), 20, Vector2(260, 60))
+    var mine_code := UI.button("Mi código", Color("#4a4f86"), 23, Vector2(260, 60))
     mine_code.position = Vector2(90, 1150)
     mine_code.pressed.connect(_show_code)
     _body.add_child(mine_code)

@@ -217,7 +217,7 @@ func _finish() -> void:
     _busy = true
     _hint_btn.disabled = true
     Sound.play("win")
-    await get_tree().create_timer(1.0).timeout
+    await get_tree().create_timer(2.2).timeout
     # Cada pista cuenta como un movimiento extra.
     var score := _moves + _hints
     var n := _planet_ids.size()

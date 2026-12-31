@@ -59,7 +59,7 @@ func _show_grid() -> void:
         var p: Dictionary = Data.planets[i]
         var n := Library.planet_count(p["name"])
         var cell := _cell(p, 27.0, Vector2(30 + (i % 4) * 168, 230 + floori(i / 4.0) * 178), Vector2(156, 166), n > 0)
-        _text(cell, "%d/%d" % [n, Library.PLANET_KEYS.size()], Vector2(0, 130), Vector2(156, 28), 18, GOLD if n == Library.PLANET_KEYS.size() else DIM)
+        _text(cell, "%d/%d" % [n, Library.PLANET_KEYS.size()], Vector2(0, 130), Vector2(156, 28), 21, GOLD if n == Library.PLANET_KEYS.size() else DIM)
         cell.pressed.connect(_show_planet.bind(p))
 
     _text(_body, "Lunas", Vector2(0, 590), Vector2(720, 44), 30, SOFT)
@@ -151,8 +151,8 @@ func _entry(title: String, text: String, known: bool, game: String) -> PanelCont
     var v := VBoxContainer.new()
     v.mouse_filter = Control.MOUSE_FILTER_IGNORE
     p.add_child(v)
-    v.add_child(UI.label(title if known else "???", 25, GOLD if known else DIM, HORIZONTAL_ALIGNMENT_LEFT))
-    var body := UI.label(text if known else tr("Se descubre en: %s") % tr(game), 22, SOFT if known else DIM, HORIZONTAL_ALIGNMENT_LEFT)
+    v.add_child(UI.label(title if known else "???", 28, GOLD if known else DIM, HORIZONTAL_ALIGNMENT_LEFT))
+    var body := UI.label(text if known else tr("Se descubre en: %s") % tr(game), 25, SOFT if known else DIM, HORIZONTAL_ALIGNMENT_LEFT)
     body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     body.custom_minimum_size = Vector2(584, 0)
     v.add_child(body)
