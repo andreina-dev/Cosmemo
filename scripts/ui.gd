@@ -79,6 +79,9 @@ func button(text: String, color: Color, font_size: int = 34, min_size: Vector2 =
     b.add_theme_stylebox_override("normal", _btn_style(color))
     b.add_theme_stylebox_override("hover", _btn_style(color.lightened(0.12)))
     b.add_theme_stylebox_override("pressed", _btn_style(color.darkened(0.18)))
+    # Desactivado: el mismo botón, más apagado
+    b.add_theme_stylebox_override("disabled", _btn_style(color.darkened(0.55)))
+    b.add_theme_color_override("font_disabled_color", Color(1, 1, 1, 0.45))
     b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
     b.resized.connect(_on_button_resized.bind(b))
     b.button_down.connect(_scale_to.bind(b, 0.94))
